@@ -11,14 +11,19 @@ import {
 } from "framer-motion";
 import { useLenis } from "lenis/react";
 
-import { EASE_IN_OUT_QUINT, EASE_OUT_EXPO } from "@/lib/site";
+import { EASE_IN_OUT_QUINT, EASE_OUT_EXPO, site } from "@/lib/site";
 
-/** Sweep in, then fetch; sweep out once the new route has committed. */
-const COVER = 0.62;
-const UNCOVER = 0.75;
+/** Sweep in, then fetch; sweep out once the new route has committed. Kept
+    short: the curtain is a transition, not a loading screen, and the next
+    page is usually already in memory (see the warm-up below). */
+const COVER = 0.42;
+const UNCOVER = 0.6;
 
 /** Let the incoming route paint before uncovering it. */
-const SETTLE_MS = 170;
+const SETTLE_MS = 60;
+
+/** Every page the bar links to, fetched ahead once the current one is idle. */
+const ROUTES = ["/", ...site.nav.map((item) => item.href).filter((href) => href.startsWith("/"))];
 
 /**
  * Route curtain.
@@ -49,6 +54,37 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
 
   const isCovering = useRef(false);
   const pendingPath = useRef<string | null>(null);
+
+  /* ---------- Warm the other pages ----------
+     Hover prefetching never fires on a phone, where a tap is the first
+     sign of intent, so the next page used to load only after the tap,
+     behind the curtain. The site has three pages: once this one has
+     loaded and gone quiet, fetch the other two, unless the visitor has
+     asked to save data or is on a very slow connection. */
+  useEffect(() => {
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return;
+
+    let idle = 0;
+    let soon = 0;
+    const warm = () => {
+      for (const route of ROUTES) if (route !== window.location.pathname) router.prefetch(route);
+    };
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const schedule = () => {
+      if (hasIdle) idle = window.requestIdleCallback(warm, { timeout: 4000 });
+      else soon = window.setTimeout(warm, 1500);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (idle) window.cancelIdleCallback(idle);
+      window.clearTimeout(soon);
+    };
+  }, [router]);
 
   /* ---------- Uncover after the new route lands ---------- */
   useEffect(() => {
@@ -189,8 +225,9 @@ function HashLanding() {
 }
 
 /**
- * Slide-in / slide-out for the page body itself, keyed on the pathname.
- * `mode="wait"` holds the incoming route until the outgoing one has left.
+ * Slide-in for the page body itself, keyed on the pathname. The outgoing
+ * page leaves at once: the curtain already hides the swap, and an exit
+ * animation under it only held the incoming page back.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -201,7 +238,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
         key={pathname}
         initial={{ opacity: 0, y: 28 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -28 }}
+        exit={{ opacity: 0, transition: { duration: 0 } }}
         transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
       >
         <HashLanding />

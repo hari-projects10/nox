@@ -10,7 +10,7 @@ import Image from "next/image";
 import { AboutHero } from "@/components/about/about-hero";
 import styles from "@/components/about/about.module.css";
 import { Logo, SPARKLE, SPARKLE_VIEWBOX } from "@/components/layout/logo";
-import { sora } from "@/lib/fonts";
+import { sora } from "@/lib/fonts-about";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 

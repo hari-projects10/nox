@@ -360,7 +360,7 @@ const pitchAt = (y: number) => PITCH + PITCH_SLOPE * Math.max(0, y - FIELD_TOP);
  * the middle, arching out and over towards the edges. Nearer tufts are
  * bigger on screen, so they get more strands to stay full.
  */
-function plantField(from: number, to: number, density: number) {
+function* plantField(from: number, to: number, density: number): Generator<void, Float32Array> {
   const random = mulberry32(0x9e3779b9);
   let data = new Float32Array(STRIDE * 131072);
   let count = 0;
@@ -445,8 +445,33 @@ function plantField(from: number, to: number, density: number) {
       }
     }
     row += pitch;
+    // A row at a time, so the planting can be spread over idle moments.
+    yield;
   }
   return data.subarray(0, count * STRIDE);
+}
+
+/**
+ * Plants in slices of idle time instead of one long task: done in one go it
+ * held the page for 50ms on a laptop, and several times that on a phone, just
+ * as the visitor scrolled toward the footer. Resolves to null if abandoned.
+ */
+function plantInSlices(from: number, to: number, density: number, abandoned: () => boolean) {
+  const rows = plantField(from, to, density);
+  const hasIdle = typeof window.requestIdleCallback === "function";
+  return new Promise<Float32Array | null>((resolve) => {
+    const slice = (deadline?: IdleDeadline) => {
+      if (abandoned()) return resolve(null);
+      const until = performance.now() + Math.max(4, Math.min(10, deadline?.timeRemaining() ?? 8));
+      do {
+        const next = rows.next();
+        if (next.done) return resolve(next.value);
+      } while (performance.now() < until);
+      if (hasIdle) window.requestIdleCallback(slice, { timeout: 120 });
+      else window.setTimeout(slice, 0);
+    };
+    slice();
+  });
 }
 
 /** Two strips of soil, one under each skyline, as (x, y, depth below it). */
@@ -651,8 +676,20 @@ async function startField(
   const area = new Float32Array([0, 0, FIELD_TOP, FIELD_BOTTOM]);
   let px = 1;
 
-  const plant = (from: number, to: number) => {
-    const blades = plantField(from, to, quality.density);
+  // The planting under way, if any: the field shown stays until it lands.
+  let planting: typeof planted | null = null;
+  const plant = async (from: number, to: number) => {
+    const target = { from, to, density: quality.density };
+    planting = target;
+    const blades = await plantInSlices(
+      from,
+      to,
+      target.density,
+      () => cancelled() || planting !== target || gl.isContextLost(),
+    );
+    if (!blades || planting !== target || gl.isContextLost()) return;
+    planting = null;
+
     gl.bindBuffer(gl.ARRAY_BUFFER, bladeBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, blades, gl.STATIC_DRAW);
     bladeCount = blades.length / STRIDE;
@@ -662,9 +699,10 @@ async function startField(
     gl.bufferData(gl.ARRAY_BUFFER, soil.data, gl.STATIC_DRAW);
     groundVertices = soil.vertices;
 
-    planted = { from, to, density: quality.density };
+    planted = target;
     area[0] = from;
     area[1] = to;
+    if (!retired) draw(clock);
   };
 
   /** Fits the canvas to the grass band of the scene; false if unmeasurable. */
@@ -700,13 +738,14 @@ async function startField(
     // Plant only what is on screen, plus a margin for blades bending in.
     const from = -left / scale - 24;
     const to = (width - left) / scale + 24;
+    const field = planting ?? planted;
     if (
-      from < planted.from ||
-      to > planted.to ||
-      to - from < (planted.to - planted.from) * 0.6 ||
-      planted.density !== quality.density
+      from < field.from ||
+      to > field.to ||
+      to - from < (field.to - field.from) * 0.6 ||
+      field.density !== quality.density
     ) {
-      plant(from - 80, to + 80);
+      void plant(from - 80, to + 80);
     }
     return true;
   };
@@ -752,7 +791,8 @@ async function startField(
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, bladeCount);
     gl.bindVertexArray(null);
 
-    if (!shown) {
+    // The painting gives way only once there is grass to show.
+    if (!shown && bladeCount > 0) {
       shown = true;
       setLive(true);
     }
@@ -883,8 +923,9 @@ export function GrassField({ still, fallback }: { still: boolean; fallback: Reac
     let idle = 0;
     const hasIdle = "requestIdleCallback" in window;
 
-    // Built in the background once the page has loaded and gone quiet, so
-    // the field is already drawn and moving before anyone scrolls down to it.
+    // Built in the background once the footer is about two screens away, so
+    // the field is already drawn and moving by the time anyone reaches it,
+    // without every page paying for a WebGL scene while it loads.
     const start = async () => {
       const mine = ++generation;
       const stale = () => cancelled || mine !== generation;
@@ -913,17 +954,39 @@ export function GrassField({ still, fallback }: { still: boolean; fallback: Reac
     };
     canvas.addEventListener("webglcontextlost", onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
-    const schedule = () => {
-      idle = hasIdle
-        ? window.requestIdleCallback(() => void start(), { timeout: 2000 })
-        : window.setTimeout(() => void start(), 300);
+    // Creating a WebGL context waits on the graphics process (some 50ms on a
+    // laptop), so it is done in a pause in the scrolling, never during it.
+    let lastScroll = 0;
+    const onScroll = () => {
+      lastScroll = performance.now();
     };
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    let waiting = 0;
+    const whenStill = () => {
+      const quiet = performance.now() - lastScroll;
+      if (quiet < 300) {
+        waiting = window.setTimeout(whenStill, 300 - quiet + 20);
+        return;
+      }
+      idle = hasIdle
+        ? window.requestIdleCallback(() => void start(), { timeout: 600 })
+        : window.setTimeout(() => void start(), 100);
+    };
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        whenStill();
+      },
+      { rootMargin: "0px 0px 200% 0px" },
+    );
+    near.observe(host);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", schedule);
+      near.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(waiting);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
       if (hasIdle) window.cancelIdleCallback(idle);

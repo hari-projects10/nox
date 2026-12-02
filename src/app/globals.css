@@ -222,6 +222,54 @@ video {
 [data-revealed] .split-char {
   transform: none;
 }
+
+/* Entrances that start with the first paint, in CSS alone, so above-the-
+   fold copy never waits on the page's JavaScript before it can be read. */
+@keyframes split-rise {
+  from { transform: translateY(115%); }
+  to { transform: none; }
+}
+[data-auto] .split-char {
+  animation: split-rise var(--split-duration, 1.05s) cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
+}
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(var(--rise, 18px)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-rule {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 1; transform: none; }
+}
+.hero-in {
+  animation: hero-in 1s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) both;
+}
+.hero-rule {
+  animation: hero-rule 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) both;
+}
+
+/* Site chrome (the bar, the assistant's launcher) arrives with the first
+   paint too. Only a start keyframe, filled backwards: the end state is the
+   element's own style, so a logo held hidden stays hidden, and once the
+   entrance is over script can move the element freely. */
+@keyframes chrome-in {
+  from { opacity: 0; transform: translateY(var(--from, -12px)); }
+}
+.nav-in {
+  animation: chrome-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+.chat-in {
+  --from: 28px;
+  animation: chrome-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.7s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-auto] .split-char,
+  .hero-in,
+  .hero-rule,
+  .nav-in,
+  .chat-in {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .split-char {
     transform: none;

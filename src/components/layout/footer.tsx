@@ -6,7 +6,6 @@ import {
   useInView,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useTransform,
 } from "framer-motion";
 
@@ -60,7 +59,40 @@ export function Footer() {
   const ref = useRef<HTMLElement>(null);
   const motionOff = useReducedMotion();
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  /* How far the close has come in: 0 as its top enters at the bottom of the
+     screen, 1 once its bottom reaches it ("start end" to "end end"). Worked
+     out from offsets measured on resize, not by useScroll, which reads the
+     page's layout on every scroll event: on a page writing styles every frame
+     (the GatWeb shelf) each of those reads forced a full style and layout
+     pass, and a phone dropped frames for it. */
+  const scrollYProgress = useMotionValue(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let top = 0;
+    let height = 1;
+    const update = () => {
+      const p = (window.scrollY + window.innerHeight - top) / height;
+      scrollYProgress.set(Math.min(1, Math.max(0, p)));
+    };
+    const measure = () => {
+      top = 0;
+      for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
+      height = Math.max(1, el.offsetHeight);
+      update();
+    };
+    measure();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", measure);
+    /* Anything above it changing height moves it. */
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", measure);
+      ro.disconnect();
+    };
+  }, [scrollYProgress]);
   // Parallax depth is flattened after mount for reduced motion, not branched
   // on during render, so the server's HTML and the first client render agree.
   const depth = useMotionValue(1);
@@ -110,6 +142,9 @@ export function Footer() {
             <img
               src={CLOUDS}
               alt=""
+              /* The footer is a long scroll away on every page: fetch the
+                 clouds when it nears, not with the page. */
+              loading="lazy"
               decoding="async"
               draggable={false}
               className="h-full w-full object-cover"

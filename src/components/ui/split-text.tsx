@@ -16,6 +16,8 @@ type SplitTextProps = {
   inView?: boolean;
   /** External gate — held at the initial state until true. */
   play?: boolean;
+  /** Rise with the first paint, in CSS alone: no wait for JavaScript. */
+  auto?: boolean;
   className?: string;
 };
 
@@ -39,6 +41,7 @@ export function SplitText({
   duration = 1.05,
   inView = false,
   play = true,
+  auto = false,
   className,
 }: SplitTextProps) {
   // The trigger has to live on the unclipped wrapper, not the characters:
@@ -66,6 +69,7 @@ export function SplitText({
         aria-hidden="true"
         data-nosnippet=""
         data-revealed={revealed ? "" : undefined}
+        data-auto={auto ? "" : undefined}
         className={cn("inline", className)}
         style={{ "--split-duration": `${duration}s` } as CSSProperties}
       >

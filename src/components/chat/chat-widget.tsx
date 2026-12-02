@@ -24,6 +24,7 @@ import { ArrowUp, RotateCcw, Square, X } from "lucide-react";
 
 import { Wordmark } from "@/components/layout/logo";
 import { GRAIN } from "@/components/ui/film-grain";
+import { OPEN_CHAT } from "@/lib/chat/open";
 import { requestDemo, type DemoId } from "@/lib/demos";
 import { DELIBERATE_SCROLL } from "@/lib/scroll-store";
 import { EASE_OUT_EXPO, site } from "@/lib/site";
@@ -41,7 +42,7 @@ const SEND_MESSAGES = 40;
 const PANEL_ID = "site-assistant";
 
 /** A reply that points to the demo work takes the visitor there. */
-const SHOWS_WORK = /\bPlatforms section\b/;
+const SHOWS_WORK = /\bProducts section\b/;
 /* The panel puts itself away for the trip, so it waits until the reply has
    been read. A phone's sheet covers more, so it waits a little longer. */
 const AUTO_GO_MS = 3000;
@@ -116,6 +117,13 @@ function useOverDark(fromBottom: number) {
 
 /** Sections a reply can point to. */
 const SECTION_HASHES = ["#services", "#work", "#labs"];
+
+/** The page each section lives on, for a trip from somewhere else. */
+const SECTION_PAGES: Record<string, string> = {
+  "#services": "/",
+  "#work": "/products",
+  "#labs": "/products",
+};
 
 /**
  * Which section the visitor is looking at, so the assistant never offers a
@@ -214,7 +222,7 @@ export function ChatWidget() {
   const [pending, setPending] = useState(false);
   /* The pill the panel grows from, measured as it opens. */
   const [origin, setOrigin] = useState({ width: 172, height: 48 });
-  /* The first arrival waits for the hero; later returns are immediate. */
+  /* Opened at least once: the launcher stops pinging for attention. */
   const [arrived, setArrived] = useState(false);
 
   const motionOff = Boolean(useReducedMotion());
@@ -284,6 +292,14 @@ export function ChatWidget() {
     if (new URLSearchParams(window.location.search).get("chat") !== "open") return;
     const timer = window.setTimeout(openFromLink, LINK_OPEN_MS);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  /* Other parts of the site can open the panel too ("Try it yourself"). */
+  const openFromEvent = useEffectEvent(openPanel);
+  useEffect(() => {
+    const onOpen = () => openFromEvent();
+    window.addEventListener(OPEN_CHAT, onOpen);
+    return () => window.removeEventListener(OPEN_CHAT, onOpen);
   }, []);
 
   /* Focus goes back to the launcher once it is interactive again. From an
@@ -522,7 +538,7 @@ export function ChatWidget() {
       if (compact || close) closePanel();
       const target = document.querySelector<HTMLElement>(hash);
       if (!target) {
-        router.push(`/${hash}`);
+        router.push(`${SECTION_PAGES[hash] ?? "/"}${hash}`);
         return;
       }
       window.setTimeout(
@@ -566,7 +582,7 @@ export function ChatWidget() {
     (id: DemoId) => {
       const show = () => {
         /* Not on a page that hosts the demos: go to the one that does. */
-        if (!requestDemo(id)) router.push("/#work");
+        if (!requestDemo(id)) router.push("/products#work");
       };
       if (!compact) {
         show();
@@ -668,11 +684,11 @@ export function ChatWidget() {
       {/* ---- Launcher: the site's CTA pill, with a living orb for its circle ---- */}
       <motion.div
         inert={open}
-        className="fixed bottom-5 right-5 z-50 sm:bottom-6 sm:right-6"
-        /* The start state is the same on the server and the client; reduced
-           motion only changes the transition, which never reaches the HTML,
-           so hydration matches. */
-        initial={{ opacity: 0, y: 28 }}
+        className="chat-in fixed bottom-5 right-5 z-50 sm:bottom-6 sm:right-6"
+        /* Server-rendered at rest: the first arrival is the CSS entrance
+           (.chat-in), so the launcher rises with the page instead of after
+           its script has started. Script only animates later returns. */
+        initial={false}
         animate={
           open
             ? { opacity: 0, scale: 0.94, transition: { duration: 0.2 } }
@@ -680,16 +696,15 @@ export function ChatWidget() {
                 opacity: 1,
                 y: 0,
                 scale: 1,
+                /* Back from the panel, once it has folded away. */
                 transition: {
                   default: {
                     duration: motionOff ? 0.2 : 0.9,
-                    delay: arrived ? 0.32 : 1.6,
+                    delay: 0.32,
                     ease: EASE_OUT_EXPO,
                   },
                   /* Reduced motion: it fades in place, without the rise. */
-                  y: motionOff
-                    ? { duration: 0 }
-                    : { duration: 0.9, delay: arrived ? 0.32 : 1.6, ease: EASE_OUT_EXPO },
+                  y: motionOff ? { duration: 0 } : { duration: 0.9, delay: 0.32, ease: EASE_OUT_EXPO },
                 },
               }
         }

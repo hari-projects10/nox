@@ -14,9 +14,17 @@
   --feat: #e2ebf5;
   --veil: 6, 10, 18;
 
-  /* Phone canvas: 360x770, never above 1px so type grows into the width
-     instead of shrinking with it. */
-  --k: min(calc(100vw / 360), calc(100svh / 770), 1px);
+  /* Phone canvas: 360 wide, never above 1px so type grows into the width
+     instead of shrinking with it. In height, the content (745 units at full
+     size, with its scaled padding) is fitted into what the fixed clearances
+     leave: 64px for the navbar, 56px for the "Ask Gatveon" button and the
+     home indicator. Fitted to the whole screen instead, it overflowed every
+     phone up to 390x844 by 20 to 100px and put the last line under the button. */
+  --k: min(
+    calc(100vw / 360),
+    calc((100svh - 120px - env(safe-area-inset-bottom, 0px)) / 750),
+    1px
+  );
   --blur: calc(var(--k) * 26);
   --glow: calc(var(--k) * 34);
   --hairline: max(1px, calc(var(--k) * 1.6));
@@ -34,9 +42,11 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: geometricPrecision;
-  /* Clears the site navbar (h-16 / md:h-20). */
+  /* Clears the site navbar (h-16 / md:h-20) at the top, and on phones the
+     "Ask Gatveon" button at the bottom, which otherwise sits on the last
+     line. */
   padding: calc(64px + var(--k) * 28) calc(var(--k) * 26)
-    calc(env(safe-area-inset-bottom) + var(--k) * 26);
+    calc(env(safe-area-inset-bottom) + var(--k) * 26 + 56px);
 }
 
 /* The sections below the hero borrow the glass at a fixed 1:1 scale. */
@@ -58,6 +68,11 @@
   object-fit: cover;
   object-position: 50% 50%;
   background: #03060c;
+}
+
+/* The loop, laid over its own first frame and faded in once it moves. */
+.clip {
+  transition: opacity 0.8s ease;
 }
 
 /* The phone crop drives the bright arcs straight through the copy, so this
@@ -427,24 +442,24 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .hero {
-    --d0: 0.08s;
+    --d0: 0.04s;
     --ent-line: cubic-bezier(0.16, 1, 0.3, 1);
     --ent-soft: cubic-bezier(0.25, 0.8, 0.35, 1);
   }
-  .hero:not(.entered) .eyebrow { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 0.12s) backwards; }
-  .hero:not(.entered) .logoWrap { animation: en-glow 0.9s var(--ent-line) calc(var(--d0) + 0.16s) backwards; }
-  .hero:not(.entered) .title span:first-child { animation: en-wipe 0.95s var(--ent-line) calc(var(--d0) + 0.44s) backwards; }
-  .hero:not(.entered) .title span:last-child { animation: en-wipe 0.95s var(--ent-line) calc(var(--d0) + 0.54s) backwards; }
-  .hero:not(.entered) .sub span:first-child { animation: en-lift 0.7s var(--ent-soft) calc(var(--d0) + 0.84s) backwards; }
-  .hero:not(.entered) .sub span:last-child { animation: en-lift 0.7s var(--ent-soft) calc(var(--d0) + 0.9s) backwards; }
-  .hero:not(.entered) .glass { animation: en-settle 0.8s var(--ent-line) calc(var(--d0) + 1.04s) backwards; }
-  .hero:not(.entered) .feats li:nth-child(1) { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 1.18s) backwards; }
-  .hero:not(.entered) .feats li:nth-child(2) { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 1.25s) backwards; }
-  .hero:not(.entered) .feats li:nth-child(3) { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 1.32s) backwards; }
-  .hero:not(.entered) .feats li:nth-child(4) { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 1.39s) backwards; }
-  .hero:not(.entered) .rule { animation: en-draw 0.55s var(--ent-line) calc(var(--d0) + 1.44s) backwards; }
-  .hero:not(.entered) .foot span:first-child { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 1.52s) backwards; }
-  .hero:not(.entered) .foot span:last-child { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 1.58s) backwards; }
+  .hero:not(.entered) .eyebrow { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 0.04s) backwards; }
+  .hero:not(.entered) .logoWrap { animation: en-glow 0.9s var(--ent-line) calc(var(--d0) + 0.06s) backwards; }
+  .hero:not(.entered) .title span:first-child { animation: en-wipe 0.85s var(--ent-line) calc(var(--d0) + 0.16s) backwards; }
+  .hero:not(.entered) .title span:last-child { animation: en-wipe 0.85s var(--ent-line) calc(var(--d0) + 0.24s) backwards; }
+  .hero:not(.entered) .sub span:first-child { animation: en-lift 0.7s var(--ent-soft) calc(var(--d0) + 0.36s) backwards; }
+  .hero:not(.entered) .sub span:last-child { animation: en-lift 0.7s var(--ent-soft) calc(var(--d0) + 0.42s) backwards; }
+  .hero:not(.entered) .glass { animation: en-settle 0.8s var(--ent-line) calc(var(--d0) + 0.5s) backwards; }
+  .hero:not(.entered) .feats li:nth-child(1) { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 0.58s) backwards; }
+  .hero:not(.entered) .feats li:nth-child(2) { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 0.62s) backwards; }
+  .hero:not(.entered) .feats li:nth-child(3) { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 0.66s) backwards; }
+  .hero:not(.entered) .feats li:nth-child(4) { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 0.7s) backwards; }
+  .hero:not(.entered) .rule { animation: en-draw 0.55s var(--ent-line) calc(var(--d0) + 0.72s) backwards; }
+  .hero:not(.entered) .foot span:first-child { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 0.76s) backwards; }
+  .hero:not(.entered) .foot span:last-child { animation: en-lift 0.6s var(--ent-soft) calc(var(--d0) + 0.8s) backwards; }
 }
 
 @media (prefers-reduced-motion: reduce) {

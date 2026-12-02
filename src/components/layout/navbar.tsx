@@ -147,7 +147,10 @@ export function Navbar() {
   return (
     <motion.header
       variants={bar}
-      initial="hidden"
+      /* Server-rendered in place: it arrives with the first paint through
+         its CSS entrance (.nav-in) instead of waiting for the page's script
+         to start before it can slide in. */
+      initial={false}
       animate={hidden ? "hidden" : "visible"}
       className={cn(
         "fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 md:h-20 md:px-12",
@@ -163,14 +166,14 @@ export function Navbar() {
         aria-hidden={heroLogo && !pastHero ? true : undefined}
         tabIndex={heroLogo && !pastHero ? -1 : undefined}
         className={cn(
-          "group/logo flex shrink-0 items-center transition-opacity duration-500 ease-out-expo",
+          "nav-in group/logo flex shrink-0 items-center transition-opacity duration-500 ease-out-expo",
           heroLogo && !pastHero && "pointer-events-none opacity-0",
         )}
       >
         <Logo className="h-4 sm:h-[18px] md:h-5" />
       </a>
 
-      <nav className="-mr-2 flex items-center sm:gap-1">
+      <nav className="nav-in -mr-2 flex items-center sm:gap-1" style={{ animationDelay: "0.16s" }}>
         {links.map((item) => {
           const isActive = item.href === active || item.href === pathname;
 

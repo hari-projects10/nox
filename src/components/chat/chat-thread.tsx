@@ -36,13 +36,13 @@ type Actions = {
 
 /** Sections a reply can point at, and where they live on the page. */
 const SECTIONS: Record<string, string> = {
-  Platforms: "#work",
+  Products: "#work",
   Services: "#services",
   Labs: "#labs",
 };
 
 const LINK =
-  /([\w.+-]+@[\w-]+\.[\w.-]+|https?:\/\/[^\s)]+|\b(?:Platforms|Services|Labs) section\b)/g;
+  /([\w.+-]+@[\w-]+\.[\w.-]+|https?:\/\/[^\s)]+|\b(?:Products|Services|Labs) section\b)/g;
 
 const linkStyle =
   "font-medium text-headline underline decoration-black/20 underline-offset-[3px] transition-colors hover:decoration-black/70";

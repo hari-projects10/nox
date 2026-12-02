@@ -1,20 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 
 import { Logo } from "@/components/layout/logo";
 import { AMBIENT_VIDEO } from "@/lib/site";
+import { useAfterLoad } from "@/lib/use-after-load";
 import { cn } from "@/lib/utils";
 
 import styles from "./about.module.css";
 
 /* Gold strands from the top corners, blue from the bottom, meeting at a
    white-hot point in the centre. The poster is its own first frame, so
-   nothing flashes before playback. */
-const VIDEO =
-  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260912_104303_0c6d60b2-9353-408e-9449-585108a22fb5.mp4";
-const POSTER =
-  "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/130837c4-0244-4f37-9c61-8d801d93fd29.jpg";
+   nothing flashes before playback. Served from here, compressed from the
+   36 MB master (video-originals/about-hero.mp4), with a lighter cut for
+   phones. */
+const VIDEO = "/videos/about-1280.mp4";
+const VIDEO_PHONE = "/videos/about-854.mp4";
+const POSTER = "/images/about/hero-poster.webp";
+const POSTER_PHONE = "/images/about/hero-poster-sm.webp";
+const PHONE = "(max-width: 767px)";
 
 const FEATURES = [
   "Strategy first",
@@ -31,21 +36,29 @@ export function AboutHero() {
   const last = useRef<HTMLSpanElement>(null);
   const [entered, setEntered] = useState(false);
 
-  /* The artwork is a video, so the CSS reset cannot reach it: reduced
-     motion pauses it on its first frame, the still the loop was built from. */
+  /* The artwork is painted at once as its first frame, a plain image; the
+     loop is attached over it once the page has loaded, so the page's own
+     code and fonts are not queued behind a video. Reduced motion keeps the
+     still, the frame the loop was built from, and never fetches the clip. */
+  const loaded = useAfterLoad();
+  const reduce = useReducedMotion();
+  const clip = loaded && reduce === false;
+
   useEffect(() => {
     const v = video.current;
-    const q = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!v || !q) return;
-
-    const sync = () => {
-      if (q.matches) v.pause();
-      else v.play()?.catch(() => {});
+    if (!v || !clip) return;
+    /* Over the still only once it is really moving, so the hand-over
+       cannot be seen. */
+    const reveal = () => {
+      v.style.opacity = "1";
     };
-    sync();
-    q.addEventListener("change", sync);
-    return () => q.removeEventListener("change", sync);
-  }, []);
+    v.addEventListener("playing", reveal);
+    v.play()?.catch(() => {});
+    return () => {
+      v.removeEventListener("playing", reveal);
+      v.pause();
+    };
+  }, [clip]);
 
   /* The entrance is pure CSS; this only retires it once the last tween
      has ended, so a later breakpoint change can never replay it. */
@@ -73,19 +86,33 @@ export function AboutHero() {
       data-nav-dark=""
       className={cn(styles.hero, entered && styles.entered)}
     >
+      <picture>
+        <source media={PHONE} srcSet={POSTER_PHONE} />
+        {/* The clip's own first frame, matched to its pixels. */}
+        <img
+          className={styles.art}
+          src={POSTER}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          decoding="async"
+        />
+      </picture>
       <video
         ref={video}
-        className={styles.art}
+        className={cn(styles.art, styles.clip)}
         aria-hidden="true"
-        src={VIDEO}
-        poster={POSTER}
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
         {...AMBIENT_VIDEO}
-      />
+        style={{ opacity: 0 }}
+      >
+        {clip && <source src={VIDEO_PHONE} type="video/mp4" media={PHONE} />}
+        {clip && <source src={VIDEO} type="video/mp4" />}
+      </video>
       <div className={styles.veil} aria-hidden="true" />
 
       <div className={styles.main}>

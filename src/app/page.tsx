@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/hero/hero";
 import { IntroSnap } from "@/components/providers/intro-snap";
 import { Capabilities } from "@/components/sections/capabilities";
-import { Deployments } from "@/components/sections/deployments";
-import { Labs } from "@/components/sections/labs";
+import { Showcase } from "@/components/sections/showcase";
 
 /* One address for the home page, whichever domain or alias it is reached on. */
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -12,15 +11,13 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <main>
-      <IntroSnap targets={["#services-stage", "#work"]} />
+      <IntroSnap targets={["#services-stage"]} />
 
       <Hero />
 
       <Capabilities />
 
-      <Deployments />
-
-      <Labs />
+      <Showcase />
     </main>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -82,13 +82,6 @@ export function showService(id: string | null) {
   if (id) window.dispatchEvent(new CustomEvent(SHOW_SERVICE, { detail: id }));
 }
 
-/** Whether the page has finished loading, read as an external store. */
-const isLoaded = () => document.readyState === "complete";
-const subscribeLoad = (onChange: () => void) => {
-  window.addEventListener("load", onChange);
-  return () => window.removeEventListener("load", onChange);
-};
-
 /**
  * Keeps the clips on the GPU's ordinary compositing path. Playing alone,
  * the first clip is otherwise handed to the display hardware as a video
@@ -128,14 +121,41 @@ export function Capabilities() {
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const isInView = useInView(stage, { amount: 0.2 });
 
-  /* The hero's clip is above the fold and these are not, so they wait
-     before claiming bandwidth: for the page to finish loading, or for the
-     visitor to scroll within a screen of the stage, whichever comes first.
-     On a phone the load event can be slow, and waiting on it alone left the
-     stage black when the visitor got there first. */
-  const loaded = useSyncExternalStore(subscribeLoad, isLoaded, () => false);
-  const near = useInView(stage, { once: true, margin: "0px 0px 100% 0px" });
-  const warm = loaded || near;
+  /* The clips are below the fold, so they wait before claiming bandwidth:
+     until the stage starts coming into view. The stage sits just below the
+     hero, so "within a screen of it" was true at once and the clips raced
+     the page itself. Each clip's opening frame is painted meanwhile, so the
+     stage is never empty while a clip buffers.
+     On a connection that is plainly fast, the first clip also buffers once
+     the page has loaded and gone quiet, so it is already moving when the
+     visitor arrives. Nowhere else: on a phone network that was megabytes
+     spent on a clip the visitor may never scroll to. */
+  const near = useInView(stage, { once: true, margin: "0px 0px -5% 0px" });
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string; downlink?: number };
+      }
+    ).connection;
+    const fast =
+      connection !== undefined &&
+      !connection.saveData &&
+      connection.effectiveType === "4g" &&
+      (connection.downlink ?? 0) >= 5;
+    if (!fast) return;
+    let timer = 0;
+    const arm = () => {
+      timer = window.setTimeout(() => setSettled(true), 3000);
+    };
+    if (document.readyState === "complete") arm();
+    else window.addEventListener("load", arm, { once: true });
+    return () => {
+      window.removeEventListener("load", arm);
+      window.clearTimeout(timer);
+    };
+  }, []);
+  const warm = near || settled;
 
   /* Clips that have drawn a frame of their own. Until then their opening
      frame shows as a plain image beneath them: a video's poster attribute
@@ -298,12 +318,18 @@ export function Capabilities() {
                     loop
                     playsInline
                     {...AMBIENT_VIDEO}
-                    /* Buffer the showing clip and the one queued next only. */
+                    /* Buffer the showing clip and the one queued next only
+                       (ahead of time, the showing one alone); the rest fetch
+                       nothing, not even metadata, until their turn, while
+                       their opening frame stands in. */
                     preload={
-                      warm &&
-                      (i === activeIndex || i === (activeIndex + 1) % capabilities.length)
-                        ? "auto"
-                        : "metadata"
+                      i === activeIndex
+                        ? warm
+                          ? "auto"
+                          : "none"
+                        : near && i === (activeIndex + 1) % capabilities.length
+                          ? "auto"
+                          : "none"
                     }
                     onPlaying={() => markPlaying(i)}
                     /* Over its opening frame until it is really moving, so the
@@ -390,10 +416,11 @@ export function Capabilities() {
                 {body}
               </p>
 
-              {/* Discover — one grid column wide on desktop */}
+              {/* Discover: one grid column wide on desktop, never so narrow
+                  (tablets) that the label runs into the arrow */}
               <a
-                href="#work"
-                className="group mt-8 flex h-11 w-full max-w-[15rem] items-stretch bg-[#111317]/95 md:mt-10 md:w-[calc(100%/6+1px)] md:max-w-none"
+                href="/products#work"
+                className="group mt-8 flex h-11 w-full max-w-[15rem] items-stretch bg-[#111317]/95 md:mt-10 md:w-[max(calc(100%/6+1px),12.5rem)] md:max-w-none"
               >
                 <span className="flex flex-1 items-center border-l-[3px] border-white pl-5 text-[15px] tracking-wide">
                   Discover
