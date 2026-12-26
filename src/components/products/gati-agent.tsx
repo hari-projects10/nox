@@ -2,11 +2,12 @@
 
 import { type CSSProperties, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 
 import { SPARKLE, SPARKLE_VIEWBOX } from "@/components/layout/logo";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { pill, PillChip } from "@/components/ui/pill";
 import { openChat } from "@/lib/chat/open";
-import { plexMono, schibsted } from "@/lib/fonts-products";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -250,7 +251,7 @@ export function GatiAgent() {
           if (visible) local.start();
           robotRef.current = { setSkill: (k) => local?.setSkill(k), setMood: (m) => local?.setMood(m) };
         } catch {
-          /* No WebGL: the copy still reads on the paper. */
+          /* No WebGL: the copy still reads on its own. */
         }
       });
     };
@@ -432,12 +433,11 @@ export function GatiAgent() {
       ref={rootRef}
       id="gati"
       aria-label="Gati, a GATVEON product"
-      className={cn(s.root, plexMono.variable, schibsted.variable)}
+      className={s.root}
     >
       {/* ---- Pinned: backdrop and robot ---- */}
       <div className={s.pin}>
         <span className={s.halo} aria-hidden="true" />
-        <span className={s.grid} aria-hidden="true" />
         <canvas ref={canvasRef} className={s.canvas} aria-hidden="true" />
       </div>
 
@@ -481,13 +481,13 @@ export function GatiAgent() {
             </p>
 
             <div className={cn(s.ctaRow, s.rv)} style={{ "--i": 5 } as CSSProperties}>
-              <button type="button" className={s.btnDark} onClick={openChat}>
-                <MessageCircle className="size-4" strokeWidth={1.8} />
+              <button type="button" className={pill("solid", "auto")} onClick={openChat}>
                 Try Gati live
+                <PillChip size="auto" icon={MessageCircle} turn={false} />
               </button>
-              <a className={s.btnLine} href={ASK} target="_blank" rel="noopener noreferrer">
+              <a className={pill("ghost", "auto")} href={ASK} target="_blank" rel="noopener noreferrer">
                 Ask about Gati
-                <ArrowUpRight className="size-4" strokeWidth={1.8} />
+                <PillChip tone="ghost" size="auto" />
               </a>
             </div>
 
@@ -545,7 +545,7 @@ export function GatiAgent() {
             }}
             className={s.col}
           >
-            <p className={cn(s.kicker, s.mono, s.rv)}>What Gati does</p>
+            <Eyebrow className={cn(s.kicker, s.rv)}>What Gati does</Eyebrow>
             <h2 className={s.title}>
               <span {...rv(1)}>Every customer,</span>
               <span className={cn(s.soft, s.rv)} style={{ "--i": 2 } as CSSProperties}>
@@ -596,7 +596,7 @@ export function GatiAgent() {
             }}
             className={s.col}
           >
-            <p className={cn(s.kicker, s.mono, s.rv)}>See it in action</p>
+            <Eyebrow className={cn(s.kicker, s.rv)}>See it in action</Eyebrow>
             <h2 className={s.title}>
               <span {...rv(1)}>Real questions,</span>
               <span className={cn(s.soft, s.rv)} style={{ "--i": 2 } as CSSProperties}>
@@ -611,7 +611,7 @@ export function GatiAgent() {
                   className={cn(s.biz, s.swap)}
                   data-out={swapping}
                   src={ex.photo}
-                  alt=""
+                  alt={`${ex.who} profile photo`}
                   width={96}
                   height={96}
                 />
@@ -635,9 +635,9 @@ export function GatiAgent() {
                 <span className={cn(s.counter, s.mono)}>
                   {pad(example + 1)} / {pad(EXAMPLES.length)}
                 </span>
-                <button type="button" className={s.try} onClick={openChat}>
+                <button type="button" className={pill("solid", "sm", "ml-auto")} onClick={openChat}>
                   Try it yourself
-                  <ArrowUpRight className="size-4" strokeWidth={1.8} />
+                  <PillChip size="sm" icon={MessageCircle} turn={false} />
                 </button>
               </div>
             </div>

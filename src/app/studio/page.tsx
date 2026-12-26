@@ -8,7 +8,8 @@ import { ArrowLeft } from "lucide-react";
 
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Studio" };
+/* A stub has nothing to be found for yet: out of search until it is real. */
+export const metadata: Metadata = { title: "Studio", robots: { index: false } };
 
 /* Stub route: exists so the page transition has somewhere to go.
    Replace the body with the real Studio content. */

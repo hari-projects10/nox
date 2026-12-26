@@ -13,10 +13,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { ArrowUpRight, Info, MousePointer2 } from "lucide-react";
+import { Info, MousePointer2 } from "lucide-react";
 
 import { SPARKLE, SPARKLE_VIEWBOX } from "@/components/layout/logo";
-import { interTight } from "@/lib/fonts-products";
+import { pill, PillChip } from "@/components/ui/pill";
 import type { Shelf, Volume } from "@/lib/products";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -848,7 +848,7 @@ export function ProductOrbit({ shelf }: { shelf: Shelf }) {
       ref={rootRef}
       id={shelf.id}
       aria-label={`${shelf.name}, a GATVEON product`}
-      className={cn(s.root, interTight.variable)}
+      className={s.root}
       onPointerDown={onRootDown}
     >
       {/* ---- Top row: our products ---- */}
@@ -872,13 +872,17 @@ export function ProductOrbit({ shelf }: { shelf: Shelf }) {
             <span className={s.eyebrowBy}>by {site.name}</span>
           </p>
 
-          <h2 className={s.headline}>
+          {/* Named in full: the key in the middle of it has a name of its own,
+              which would otherwise be read out as part of the heading. */}
+          <h1 className={s.headline} aria-label={shelf.headline.join(" ")}>
             <span className={s.line}>
               <span className={s.lineIn}>{shelf.headline[0]}</span>
-            </span>
+            </span>{" "}
             <span className={s.line}>
               <span className={s.lineIn}>
                 {shelf.headline[1]}
+                {/* Read as a space, seen as nothing: the key has its own margins. */}
+                <span className="sr-only"> </span>
                 <button type="button" className={s.click} aria-label="Shuffle the books" onClick={shuffle}>
                   <span className={s.clickKey} />
                   <span className={s.clickRipple} />
@@ -887,16 +891,14 @@ export function ProductOrbit({ shelf }: { shelf: Shelf }) {
                 {shelf.headline[2]}
               </span>
             </span>
-          </h2>
+          </h1>
 
           <p className={s.subline}>{shelf.subline}</p>
 
           <div className={s.ctaRow}>
-            <a className={s.cta} href={shelf.url} target="_blank" rel="noopener noreferrer">
+            <a className={pill("solid")} href={shelf.url} target="_blank" rel="noopener noreferrer">
               {shelf.cta}
-              <span className={s.ctaArrow}>
-                <ArrowUpRight className="size-4" strokeWidth={1.8} />
-              </span>
+              <PillChip />
             </a>
           </div>
 

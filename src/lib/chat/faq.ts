@@ -1,3 +1,4 @@
+import { GATWEB, GATWEB_PLANS, rupees } from "@/lib/products";
 import { site } from "@/lib/site";
 
 /**
@@ -10,6 +11,7 @@ import { site } from "@/lib/site";
  *   - long or detailed messages (a specific brief deserves a specific answer)
  *   - messages carrying an email or phone number (the model saves the lead)
  *   - a topic whose wordings have all been used in this conversation
+ *   - a question about GatWeb or Gati other than what it is or costs
  *
  * Messages in other languages simply don't match the English patterns.
  */
@@ -17,11 +19,46 @@ import { site } from "@/lib/site";
 const NAME = site.name;
 const EMAIL = site.contact.email;
 const WHATSAPP = site.contact.whatsapp.link;
+const PLACE = site.place.name;
 
-type Faq = { id: string; match: RegExp; answers: string[] };
+type Faq = { id: string; match: RegExp; answers: string[]; product?: boolean };
+
+const PLANS = `${GATWEB.url}/pricing`;
+const [starter, business, premium] = GATWEB_PLANS;
 
 /* Order matters: the first match wins, so narrower topics come first. */
 const FAQS: Faq[] = [
+  /* Our own products. The wording and the prices are the Products page's. */
+  {
+    id: "gatweb-pricing",
+    product: true,
+    match: /^(?=.*\bgat ?web\b)(?=.*\b(price|prices|pricing|cost|costs|how much|plans?|charges?|fees?|monthly|is gat ?web free)\b)/,
+    answers: [
+      `Designing your website on GatWeb is free, and you pay only when it goes live. Plans start at ${rupees(starter.monthly)} a month, with no setup fee and no contract. You can compare them at ${PLANS}. What kind of business is it for?`,
+      `GatWeb has set monthly plans: ${starter.name} is ${rupees(starter.monthly)}, ${business.name} is ${rupees(business.monthly)} and ${premium.name} is ${rupees(premium.monthly)}. There's no setup fee and no contract. What each one includes is at ${PLANS}. Which business would the website be for?`,
+      `GatWeb plans run from ${rupees(starter.monthly)} to ${rupees(premium.monthly)} a month, and you pay one month at a time. It costs nothing to design your website first and see how it looks. The current plans are at ${PLANS}.`,
+    ],
+  },
+  {
+    id: "gatweb",
+    product: true,
+    match: /^((what ?'?s|what is|tell me( more)? about|about|explain|how does|what does) )?gat ?web( do| work)?$/,
+    answers: [
+      `GatWeb is our website builder for local businesses. You pick a design, add your details, and our team checks everything and puts the website online for you. You can start at ${GATWEB.url}. What kind of business do you run?`,
+      `GatWeb is one of our own products, made for shops, restaurants, salons, gyms, clinics and other local businesses. Choose a look, type in your details, and we take it live. Try it at ${GATWEB.url}. What would your website be for?`,
+      `It's a simple way to get a local business online: browse designs on GatWeb, fill in simple boxes, and we check every detail and publish the site for you. Designing is free, so have a go at ${GATWEB.url}.`,
+    ],
+  },
+  {
+    id: "gati",
+    product: true,
+    match: /^((what ?'?s|what is|who is|tell me( more)? about|about|explain|how does|what does) )?gati( do| work)?$/,
+    answers: [
+      `Gati is our AI assistant for business websites. It answers customers day and night from the details you give it, and sends anything it can't answer to your WhatsApp. What do your customers ask most often?`,
+      `Gati lives on a business's website and answers customers the moment they ask, with the timings, address, prices and offers you give it. When it doesn't have an answer, it passes the question to your WhatsApp. Do you have a website already?`,
+      `Gati answers your website's visitors for you, day and night. A chat assistant is part of GatWeb's ${business.name} and ${premium.name} plans, and if your website was made somewhere else, our team can tell you what is possible. Which would it be for you?`,
+    ],
+  },
   {
     id: "greeting",
     match: /^(hi+|hello+|hey+|hii+|hai|yo|hola|namaste|vanakkam|good (morning|afternoon|evening)|greetings)( there| team| gatveon)?$/,
@@ -34,6 +71,29 @@ const FAQS: Faq[] = [
       `Hey! Happy to help. What's the problem you're looking to solve for your business?`,
       `Hi, great to have you here. Ask me anything about ${NAME}, or tell me what you'd like to build.`,
       `Welcome! Whether it's a new website, an app or an AI agent, I can point you in the right direction. What's on your mind?`,
+    ],
+  },
+  /* Where we are, always with the rest of the world in the same breath. A
+     city, a street or a visit is for the team to answer: those go to the model. */
+  {
+    id: "location",
+    match: /^(where (are|r) (you|u)( guys)?|where do you work from|where ?('?s| is) (gatveon+|your (office|studio|team|company|agency)))( (based|located|from))?( in india)?$|^(what|which) (country|state|part of india) (are you|is gatveon+)( (based|located))?( (in|from))?$|^((what ?'?s|what is) )?(your|gatveon+'?s?) location$|^location$|^(are you|is gatveon+)( guys)?( (based|located))? (in|from) (kerala|india)$|^(are you|is gatveon+|is this) an? indian (company|studio|agency|team)$/,
+    answers: [
+      `We're based in ${PLACE}, and we work with clients worldwide. Calls, designs and progress are all shared online, so distance doesn't slow a project down. Where are you based?`,
+      `${NAME} is based in ${PLACE}, and works with clients across India and around the world. Wherever you are, you talk directly to the people building your product. What are you hoping to build?`,
+      `Home is ${PLACE}, and the work is worldwide. Every call, design and update is shared online, so it works from any country. What would you like to create?`,
+      `You'll find us in ${PLACE}, working with businesses all over the world. What kind of project do you have in mind?`,
+      `We work from ${PLACE}, for clients in India and anywhere else in the world. It all starts with a short call. What would you want to talk through first?`,
+    ],
+  },
+  {
+    id: "worldwide",
+    match: /^(do|can|will|would) you( guys)?( also)? (work|take|accept|serve|deal)\b.*\b(outside( of)? india|abroad|overseas|internationally|worldwide|globally|remotely|other countries|(around|all over|anywhere in) the world|(international|overseas|foreign) (clients?|customers?|projects?|businesses|companies|brands)|(clients?|customers?|people|businesses|companies|brands) (in|from|based in) (the )?(us|usa|uk|uae|united states|united kingdom|america|canada|europe|germany|australia|new zealand|singapore|dubai|qatar|saudi( arabia)?|gulf|middle east))$/,
+    answers: [
+      `Yes, we work with clients worldwide. We're based in ${PLACE}, and calls, designs and progress are all shared online, so distance doesn't slow a project down. Which country are you in?`,
+      `We do. ${NAME} is based in ${PLACE}, and works with clients across India and around the world. Wherever you are, the people building your product are the people on your calls. What are you planning?`,
+      `Absolutely. From ${PLACE}, we work with businesses anywhere in the world, with a written scope, a fixed price and regular check-ins. What would you like to build?`,
+      `Yes, wherever in the world you are. We're in ${PLACE}, and everything from the first call to the launch can happen online. What's the project?`,
     ],
   },
   {
@@ -119,16 +179,16 @@ const FAQS: Faq[] = [
   },
   /* Who is behind the studio, told the way the About page tells it, and
      always naming the "About page" so the thread offers a way there. An
-     independent team, not a company: never a headcount, office or year. */
+     independent team, not a company: never a headcount, address or year. */
   {
     id: "about",
     match: /^(gatveon+|what is gatveon+|who (is|are) (behind )?(gatveon+|you)|who are you( guys)?|about (you|us|gatveon+)|tell me about (yourself|yourselves|you|gatveon+|your (team|studio|company))|(what|who) is your (team|studio)|your team|is gatveon+ a (company|team|studio|agency)|are you a (company|team|studio|agency))$|\b(your (mission|vision|values|story)|gatveon+'?s? (mission|vision|story)|why (choose|hire|pick) (you|gatveon+|us)|why should i (choose|hire|pick|work with) (you|gatveon+)|what makes (you|gatveon+) different|about page)\b/,
     answers: [
-      `${NAME} is a design and engineering studio. We build websites, apps, AI agents and software for businesses that want to grow, from the first idea to launch day and beyond. You can read our full story on the About page. What are you hoping to build?`,
+      `${NAME} is a design and engineering studio based in ${PLACE}, working with clients worldwide. We build websites, apps, AI agents and software for businesses that want to grow, from the first idea to launch day and beyond. You can read our full story on the About page. What are you hoping to build?`,
       `We're a team of designers and engineers turning bold ideas into products people love. Our mission is to give every ambitious business access to world-class design, engineering and AI, without the agency overhead. There's more on the About page. What's your project?`,
-      `${NAME} started with one belief: good ideas deserve better than template work. We work with clients across India and around the world, and you talk directly to the people building your product. Our story is on the About page. Where would you like to start?`,
+      `${NAME} started with one belief: good ideas deserve better than template work. We're based in ${PLACE}, we work with clients worldwide, and you talk directly to the people building your product. Our story is on the About page. Where would you like to start?`,
       `Think of ${NAME} as your product team. We listen, shape, build and then keep growing the product with you, with AI at the core wherever it pays off. The About page has the full picture. What would you like to create?`,
-      `We're an independent studio of AI engineers, developers and designers. Craft in every detail, a direct line to the builders and real support after launch are what set us apart. Have a look at the About page, or tell me about your project?`,
+      `We're an independent studio of AI engineers, developers and designers, based in ${PLACE} and working worldwide. Craft in every detail, a direct line to the builders and real support after launch are what set us apart. Have a look at the About page, or tell me about your project?`,
     ],
   },
   {
@@ -164,6 +224,13 @@ const normalise = (text: string) =>
     .trim()
     .replace(/[.\s]+$/, "");
 
+/**
+ * GatWeb is sold on monthly plans, so the studio's own answers on price,
+ * timing and process are wrong for it. While a product is what's being
+ * talked about, only its answers apply, and the rest go to the model.
+ */
+const PRODUCT = /\b(gat ?web|gati)\b/i;
+
 /** "Tell me more", "about it": asks to carry on with the last answer. */
 const FOLLOW_UP =
   /^(about (it|that|this)|more|tell me more( about (it|that|this))?|(go on|continue|explain|elaborate)( more)?|what else|anything else|and)$/;
@@ -172,10 +239,8 @@ const FOLLOW_UP =
  * The topic a follow-up continues: the prepared answer just given, so a
  * short "tell me more" gets another take on it instead of a model call.
  */
-function followedUp(text: string, history: { role: string; content: string }[]) {
-  if (!FOLLOW_UP.test(text)) return null;
-  const last = history.slice(0, -1).findLast((turn) => turn.role === "assistant")?.content.trim();
-  return last ? (FAQS.find((entry) => entry.answers.includes(last)) ?? null) : null;
+function followedUp(text: string, last: string) {
+  return FOLLOW_UP.test(text) ? FAQS.find((entry) => entry.answers.includes(last)) : undefined;
 }
 
 /**
@@ -189,7 +254,9 @@ export function answerFromFaq(history: { role: string; content: string }[]) {
   const text = normalise(latest.content);
   if (!text || text.length > MAX_LENGTH || PERSONAL.test(latest.content)) return null;
 
-  const faq = FAQS.find((entry) => entry.match.test(text)) ?? followedUp(text, history);
+  const last = history.slice(0, -1).findLast((turn) => turn.role === "assistant")?.content.trim() ?? "";
+  const topics = PRODUCT.test(text) || PRODUCT.test(last) ? FAQS.filter((entry) => entry.product) : FAQS;
+  const faq = topics.find((entry) => entry.match.test(text)) ?? followedUp(text, last);
   if (!faq) return null;
 
   const said = new Set(history.filter((turn) => turn.role === "assistant").map((turn) => turn.content.trim()));

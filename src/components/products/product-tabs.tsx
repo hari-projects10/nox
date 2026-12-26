@@ -21,11 +21,12 @@ export function ProductTabs({
     <nav
       aria-label="GATVEON products"
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-[#fbfaf6]/80 p-1 shadow-[0_0_0_1px_rgba(20,20,20,0.1),0_6px_20px_-12px_rgba(58,44,28,0.35)] backdrop-blur-md",
+        "inline-flex items-center gap-1 rounded-full bg-white/75 p-1 shadow-[0_8px_24px_-16px_rgb(46_16_101_/_0.45)] ring-1 ring-black/[0.08] backdrop-blur-md",
         className,
       )}
     >
-      <span className="hidden pl-3 pr-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#86827a] sm:inline">
+      <span className="hidden items-center gap-2.5 pl-3 pr-1.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-ink-muted sm:inline-flex">
+        <span aria-hidden="true" className="h-px w-5 bg-gradient-to-r from-accent-from to-accent-to" />
         Our products
       </span>
       {PRODUCTS.map((item) => {
@@ -37,10 +38,10 @@ export function ProductTabs({
             aria-current={on ? "true" : undefined}
             className={cn(
               "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-300",
-              on ? "bg-[#141414] text-white" : "text-[#141414] hover:bg-black/[0.06]",
+              on ? "bg-headline text-white" : "text-headline hover:bg-accent-wash",
             )}
           >
-            <span className={cn("text-[10px] tabular-nums", on ? "text-white/55" : "text-[#86827a]")}>
+            <span className={cn("text-[10px] tabular-nums", on ? "text-white/55" : "text-ink-muted")}>
               {item.n}
             </span>
             {item.name}

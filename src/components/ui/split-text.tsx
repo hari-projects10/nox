@@ -29,10 +29,11 @@ type SplitTextProps = {
  * so it runs on the compositor: it stays smooth through a busy main thread
  * and costs nothing per frame. Reduced motion shows the text in place.
  *
- * The animated tree is aria-hidden and data-nosnippet: each character is
- * its own inline-block, which Google reads as separate words ("A r c h i
- * t e c t i n g"). The plain text rides alongside in an sr-only span, so
- * search engines and screen readers get the line once, as written.
+ * The line is in the page once, as written, in an sr-only span. The moving
+ * characters are not text at all: each sits in an attribute and is drawn by
+ * CSS. As text, every reader of the raw page (search engines, AI assistants,
+ * link previews) met the headline a second time, letter by letter: "A r c h
+ * i t e c t i n g".
  */
 export function SplitText({
   text,
@@ -81,12 +82,11 @@ export function SplitText({
                 <span
                   key={index}
                   className="split-char"
+                  data-char={char}
                   style={
                     { "--d": `${delay + index * stagger}s` } as CSSProperties
                   }
-                >
-                  {char}
-                </span>
+                />
               ))}
             </span>
             {/* Real space, outside the mask, so words still wrap. */}

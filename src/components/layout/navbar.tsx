@@ -27,10 +27,8 @@ const bar = {
 /** A measured document band: where an element sits, in page coordinates. */
 type Band = { href?: string; top: number; bottom: number };
 
-/** In-page targets the nav can mark as current. */
-const anchors = site.nav
-  .map((item) => item.href)
-  .filter((href) => href.startsWith("#"));
+/** In-page targets the nav can mark as current, on the home page. */
+const anchors = site.nav.flatMap((item) => (item.home ? [item.home] : []));
 
 /**
  * Transparent header. It never paints a surface of its own — it simply
@@ -41,8 +39,8 @@ const anchors = site.nav
  * never obstructed but navigation is always one gesture away.
  */
 export function Navbar() {
-  /* The sections live on the home page; anywhere else (a 404, say) the
-     links go there first. */
+  /* Services is a section of the home page and a page of its own: the bar
+     scrolls to the one and, from anywhere else, opens the other. */
   const pathname = usePathname();
   const onHome = pathname === "/";
   const [active, setActive] = useState<string | null>(null);
@@ -53,12 +51,14 @@ export function Navbar() {
   const heroLogo = pathname === "/about";
   const [pastHero, setPastHero] = useState(false);
 
-  const links = onHome
+  /* The page being read, or the section of the site it belongs to. */
+  const isHere = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const links: readonly { label: string; href: string; home?: string | null }[] = onHome
     ? site.nav
     : [
         { label: "Home", href: "/" },
-        ...site.nav.filter((item) => item.href !== pathname),
-        ...site.nav.filter((item) => item.href === pathname),
+        ...site.nav.filter((item) => !isHere(item.href)),
+        ...site.nav.filter((item) => isHere(item.href)),
       ];
   const lastScroll = useRef(0);
   const targets = useRef<{ anchors: Band[]; dark: Band[] }>({
@@ -170,20 +170,28 @@ export function Navbar() {
           heroLogo && !pastHero && "pointer-events-none opacity-0",
         )}
       >
-        <Logo className="h-4 sm:h-[18px] md:h-5" />
+        <Logo className="h-4 max-[390px]:h-3.5 sm:h-[18px] md:h-5" />
       </a>
 
-      <nav className="nav-in -mr-2 flex items-center sm:gap-1" style={{ animationDelay: "0.16s" }}>
+      {/* Four words and the logo fill a small phone's whole width: below
+          390px everything sits a little closer, and below 360px the logo
+          alone stands for Home. */}
+      <nav
+        className="nav-in -mr-2 flex items-center max-[390px]:-mr-1.5 sm:gap-1"
+        style={{ animationDelay: "0.16s" }}
+      >
         {links.map((item) => {
-          const isActive = item.href === active || item.href === pathname;
+          const inPage = onHome ? item.home : null;
+          const isActive = inPage ? inPage === active : item.href !== "/" && isHere(item.href);
 
           return (
             <a
               key={item.label}
-              href={onHome || !item.href.startsWith("#") ? item.href : `/${item.href}`}
-              aria-current={isActive ? "page" : undefined}
+              href={inPage ?? item.href}
+              aria-current={isActive ? (item.href === pathname ? "page" : "true") : undefined}
               className={cn(
-                "group relative block px-2 py-3 text-[12px] font-medium sm:px-3 sm:text-[13px]",
+                "group relative block px-2 py-3 text-[12px] font-medium max-[390px]:px-1.5 sm:px-3 sm:text-[13px]",
+                item.href === "/" && "max-[360px]:hidden",
                 "transition-opacity duration-300",
                 isActive
                   ? "opacity-100"
@@ -199,7 +207,7 @@ export function Navbar() {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute inset-x-2 bottom-1.5 h-px origin-left bg-current sm:inset-x-3",
+                  "absolute inset-x-2 bottom-1.5 h-px origin-left bg-current max-[390px]:inset-x-1.5 sm:inset-x-3",
                   "transition-transform duration-500 ease-out-expo",
                   isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
                 )}

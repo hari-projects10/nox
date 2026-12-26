@@ -150,7 +150,7 @@ export function ChatThread({
                     <Linkified text={message.content} {...actions} />
                     {live && <span aria-hidden="true" className="chat-caret text-ink/50" />}
                   </p>
-                  {!live && <AboutLink text={message.content} />}
+                  {!live && <PageLinks text={message.content} />}
                   {message.goTo && (
                     <Trip
                       state={message.goTo.state}
@@ -171,35 +171,45 @@ export function ChatThread({
   );
 }
 
+/** Pages a reply can point at by name, and the words on the button there. */
+const PAGE_LINKS = [
+  { name: "About page", href: "/about", label: "Read our story" },
+  { name: "Services page", href: "/services", label: "See our services" },
+];
+
 /**
- * Under a reply that mentions the About page: a way there, unless the
+ * Under a reply that mentions one of those pages: a way there, unless the
  * visitor is already reading it.
  */
-function AboutLink({ text }: { text: string }) {
-  const onAbout = usePathname() === "/about";
-  if (onAbout || !/\bAbout page\b/.test(text)) return null;
+function PageLinks({ text }: { text: string }) {
+  const pathname = usePathname();
+  const links = PAGE_LINKS.filter(({ name, href }) => href !== pathname && text.includes(name));
+  if (links.length === 0) return null;
 
   return (
     <motion.div
-      className="mt-3"
+      className="mt-3 flex flex-wrap gap-2"
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
     >
-      {/* A plain anchor, so the route curtain runs on the way there. */}
-      <a
-        href="/about"
-        className={cn(
-          CHIP,
-          "group transition-colors duration-300 hover:bg-headline hover:text-white hover:ring-headline pointer-coarse:py-2.5",
-        )}
-      >
-        Read our story
-        <ArrowUpRight
-          className="size-3.5 transition-transform duration-500 ease-out-expo group-hover:rotate-45"
-          strokeWidth={2}
-        />
-      </a>
+      {links.map(({ href, label }) => (
+        /* A plain anchor, so the route curtain runs on the way there. */
+        <a
+          key={href}
+          href={href}
+          className={cn(
+            CHIP,
+            "group transition-colors duration-300 hover:bg-headline hover:text-white hover:ring-headline pointer-coarse:py-2.5",
+          )}
+        >
+          {label}
+          <ArrowUpRight
+            className="size-3.5 transition-transform duration-500 ease-out-expo group-hover:rotate-45"
+            strokeWidth={2}
+          />
+        </a>
+      ))}
     </motion.div>
   );
 }

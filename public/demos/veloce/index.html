@@ -22,6 +22,23 @@ if (new URLSearchParams(location.search).has("fullbleed")) {
   fullbleed();
   new MutationObserver(fullbleed).observe(document, { childList: true, subtree: true });
 }
+/* ?float: previewed on a light page, the phone floats on that page: the
+   page around it here is transparent, and it casts no shadow of its own,
+   only a hairline to hold its edge. The page showing this frame draws the
+   shadow outside it, where the frame's edge can never cut it off. */
+if (new URLSearchParams(location.search).has("float")) {
+  var floating = function () {
+    if (document.getElementById("vx-float")) return;
+    var style = document.createElement("style");
+    style.id = "vx-float";
+    style.textContent =
+      "html,body,.vx-stage{background:transparent!important}" +
+      ".vx-device{box-shadow:0 0 0 1px rgba(17,12,46,0.12)!important}";
+    (document.head || document.documentElement).appendChild(style);
+  };
+  floating();
+  new MutationObserver(floating).observe(document, { childList: true, subtree: true });
+}
 </script>
 <script src="./support.js"></script>
 </head>

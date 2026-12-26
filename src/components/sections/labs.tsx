@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { BeforeAfter } from "@/components/ui/before-after";
+import { Eyebrow } from "@/components/ui/eyebrow";
 import { SplitText } from "@/components/ui/split-text";
 import { EASE_OUT_EXPO } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,7 @@ const tools: Tool[] = [
     name: "Chroma-90",
     discipline: "Colour science",
     description:
-      "A programmatic film stock. It models the response of 1990s emulsion — channel crosstalk, highlight roll-off, the warmth that came from the chemistry rather than the lens — and applies it as a grade that holds its character across an entire library.",
+      "A programmatic film stock. It models the response of 1990s emulsion: channel crosstalk, highlight roll-off, and the warmth that came from the chemistry rather than the lens. Then it applies that as a grade that holds its character across an entire library.",
     specs: [
       "Emulsion response model",
       "Per-channel transfer curves",
@@ -136,12 +137,10 @@ export function Labs() {
         {/* ---- Section header ---- */}
         <header className="mb-10 grid grid-cols-12 items-end gap-y-8 md:mb-14 md:gap-x-10">
           <div className="col-span-12 lg:col-span-7">
-            <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-muted">
-              Applied research
-            </p>
+            <Eyebrow className="mb-6">Applied research</Eyebrow>
             <h2
               aria-label="Vision Engineering"
-              className="font-display text-[clamp(2.25rem,5.5vw,4.5rem)] font-medium leading-[0.95] tracking-tighter text-headline"
+              className="font-display text-[clamp(2.25rem,4.4vw,4.5rem)] font-medium leading-[1.02] tracking-tighter text-headline"
             >
               <SplitText text="Vision Engineering" inView stagger={0.03} />
             </h2>
@@ -152,21 +151,23 @@ export function Labs() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-120px" }}
             transition={{ duration: 1, delay: 0.15, ease: EASE_OUT_EXPO }}
-            className="col-span-12 max-w-lg text-base leading-relaxed text-ink-soft md:text-lg lg:col-span-5 lg:justify-self-end 2xl:max-w-xl 2xl:text-xl"
+            className="col-span-12 max-w-lg text-base leading-relaxed text-ink-soft md:text-[17px] lg:col-span-5 lg:justify-self-end"
           >
             Client work keeps running into capabilities no library ships. When it does,
-            we build the instrument ourselves — and it stays in the toolchain. Drag any
+            we build the instrument ourselves, and it stays in the toolchain. Drag any
             frame to run it.
           </motion.p>
         </header>
 
-        {/* ---- Tool switcher ---- */}
+        {/* ---- Tool switcher ----
+             The site's pill tabs, the same as the product tabs at the top
+             of the page: numbered, the open one in ink. */}
         <div
           role="tablist"
           aria-label="Vision tools"
-          className="flex flex-wrap items-center gap-x-8 gap-y-3 md:gap-x-12"
+          className="inline-flex max-w-full items-center gap-1 rounded-full bg-white/75 p-1 shadow-[0_8px_24px_-16px_rgb(46_16_101_/_0.45)] ring-1 ring-black/[0.08] backdrop-blur-md"
         >
-          {tools.map((tool) => {
+          {tools.map((tool, i) => {
             const isActive = tool.id === activeId;
 
             return (
@@ -178,25 +179,19 @@ export function Labs() {
                 aria-controls={`${tool.id}-stage`}
                 onClick={() => setActiveId(tool.id)}
                 className={cn(
-                  "group relative pb-3 text-left transition-opacity duration-500",
-                  isActive ? "opacity-100" : "opacity-40 hover:opacity-80",
+                  "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-accent-soft/70 sm:px-4 md:px-5 md:py-2.5 md:text-[15px]",
+                  isActive ? "bg-headline text-white" : "text-headline hover:bg-accent-wash",
                 )}
               >
-                <span className="block font-display text-[clamp(1.25rem,2.2vw,1.75rem)] font-medium tracking-tight text-headline">
-                  {tool.name}
-                </span>
-                <span className="mt-1 block text-[11px] font-medium uppercase tracking-[0.18em] text-ink-muted">
-                  {tool.discipline}
-                </span>
-
                 <span
-                  aria-hidden="true"
                   className={cn(
-                    "absolute inset-x-0 bottom-0 h-px origin-left bg-headline",
-                    "transition-transform duration-500 ease-out-expo",
-                    isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                    "hidden text-[10.5px] tabular-nums sm:inline",
+                    isActive ? "text-white/55" : "text-ink-muted",
                   )}
-                />
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {tool.name}
               </button>
             );
           })}
@@ -235,19 +230,18 @@ export function Labs() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
               >
-                <p className="max-w-lg text-base leading-relaxed text-ink-soft md:text-lg 2xl:max-w-xl 2xl:text-xl">
+                <Eyebrow className="mb-5">{active.discipline}</Eyebrow>
+
+                <p className="max-w-lg text-base leading-relaxed text-ink-soft md:text-[17px]">
                   {active.description}
                 </p>
 
-                <ul className="mt-8 max-w-lg 2xl:max-w-xl">
+                <ul className="mt-7 max-w-lg">
                   {active.specs.map((spec) => (
-                    <li
-                      key={spec}
-                      className="flex items-center gap-3 py-2 text-[15px] text-ink-soft md:text-base 2xl:text-[17px]"
-                    >
+                    <li key={spec} className="flex items-center gap-3 py-2 text-[15px] text-ink-soft">
                       <span
                         aria-hidden="true"
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-headline"
+                        className="size-1.5 shrink-0 rounded-full bg-gradient-to-br from-accent-from to-accent-to"
                       />
                       {spec}
                     </li>

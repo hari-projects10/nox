@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 
+import { PHONE, phoneCut } from "@/lib/clips";
 import { AMBIENT_VIDEO, EASE_OUT_EXPO } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,9 @@ import { cn } from "@/lib/utils";
 
 type Capability = {
   id: string;
+  /** The service behind it, by its plain name, and that service's page. */
+  service: string;
+  href: string;
   heading: string;
   content: string;
   video_keyword: string;
@@ -30,6 +34,8 @@ type Capability = {
 const capabilities: Capability[] = [
   {
     id: "ai-systems",
+    service: "AI systems",
+    href: "/services/ai-systems",
     heading: "Foundational AI",
     content:
       "Custom intelligence models trained on your proprietary data. We build the neural infrastructure that powers proactive decision-making and predictive analytics.",
@@ -39,6 +45,8 @@ const capabilities: Capability[] = [
   },
   {
     id: "agents",
+    service: "AI agents",
+    href: "/services/ai-agents",
     heading: "Autonomous Agents",
     content:
       "Reasoning engines that execute complex workflows. Moving beyond reactive chatbots to intelligent systems that act, adapt, and operate independently.",
@@ -48,6 +56,8 @@ const capabilities: Capability[] = [
   },
   {
     id: "ai-web",
+    service: "websites",
+    href: "/services/websites",
     heading: "Cognitive Interfaces",
     content:
       "Web architectures that adapt in real-time. We bridge Large Language Models with hyper-reactive frontends to create context-aware, highly personalized user experiences.",
@@ -57,6 +67,8 @@ const capabilities: Capability[] = [
   },
   {
     id: "enterprise",
+    service: "software",
+    href: "/services/software",
     heading: "Enterprise Infrastructure",
     content:
       "High-concurrency systems built for global scale. Secure, modular architectures engineered for zero downtime and seamless third-party integration.",
@@ -66,6 +78,8 @@ const capabilities: Capability[] = [
   },
   {
     id: "mobile",
+    service: "mobile apps",
+    href: "/services/mobile-apps",
     heading: "Native Ecosystems",
     content:
       "High-performance mobile environments. Fluid interactions and edge-computed features delivered natively to iOS and Android with zero latency.",
@@ -246,6 +260,20 @@ export function Capabilities() {
         <h2 className="inline text-[11px] font-medium uppercase tracking-[0.25em] text-headline">
           Services
         </h2>
+        {/* The stage shows one capability at a time, and only that one is
+            in its markup. This is all five, still: for a screen reader,
+            which would otherwise meet text that changes every few seconds,
+            and for a search engine or an AI assistant, which reads the page
+            without running it. The stage's own copy is hidden from both.
+            Laid out just after the first paint (globals.css). */}
+        <ul className="later sr-only">
+          {capabilities.map((item) => (
+            <li key={item.id}>
+              <h3>{item.heading}</h3>
+              <p>{item.content}</p>
+            </li>
+          ))}
+        </ul>
       </header>
 
       {/* ---- Full-screen stage ---- */}
@@ -253,7 +281,6 @@ export function Capabilities() {
         ref={stage}
         id="services-stage"
         role="region"
-        aria-roledescription="carousel"
         aria-label="Capabilities"
         /* Tells the transparent header to invert while it is under the bar. */
         data-nav-dark=""
@@ -313,7 +340,6 @@ export function Capabilities() {
                     ref={(el) => {
                       videos.current[i] = el;
                     }}
-                    src={item.video}
                     muted
                     loop
                     playsInline
@@ -338,7 +364,10 @@ export function Capabilities() {
                       "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
                       playing[i] ? "opacity-100" : "opacity-0",
                     )}
-                  />
+                  >
+                    <source src={phoneCut(item.video)} type="video/mp4" media={PHONE} />
+                    <source src={item.video} type="video/mp4" />
+                  </video>
                 </motion.div>
               </motion.div>
             );
@@ -370,9 +399,8 @@ export function Capabilities() {
 
             {/* Headline */}
             <div className="absolute inset-x-0 top-1/2 max-h-full -translate-y-1/2 overflow-y-auto py-4 md:overflow-visible md:py-0">
-              {/* Off, not polite: it rotates on its own, and a live region
-                  would announce a new slide every few seconds. */}
-              <div aria-live="off">
+              {/* Told in full, once, by the list above the stage. */}
+              <div aria-hidden="true" data-nosnippet="">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={active.id} className="font-serif font-normal">
                     {[`${active.heading}:`, lead].map((line, i) => (
@@ -388,8 +416,6 @@ export function Capabilities() {
                         )}
                       >
                         <motion.span
-                          role={i === 0 ? "heading" : undefined}
-                          aria-level={i === 0 ? 3 : undefined}
                           className="block"
                           initial={{ y: "110%" }}
                           animate={{ y: 0 }}
@@ -412,14 +438,19 @@ export function Capabilities() {
               </div>
 
               {/* Phones: caption joins the flow instead of floating */}
-              <p className="mt-6 max-w-sm border-l-[3px] border-white pl-4 text-sm leading-relaxed text-white/80 md:hidden">
+              <p
+                aria-hidden="true"
+                className="mt-6 max-w-sm border-l-[3px] border-white pl-4 text-sm leading-relaxed text-white/80 md:hidden"
+              >
                 {body}
               </p>
 
-              {/* Discover: one grid column wide on desktop, never so narrow
-                  (tablets) that the label runs into the arrow */}
+              {/* Discover: opens the showing service's page. One grid column
+                  wide on desktop, never so narrow (tablets) that the label
+                  runs into the arrow */}
               <a
-                href="/products#work"
+                href={active.href}
+                aria-label={`Discover ${active.service}`}
                 className="group mt-8 flex h-11 w-full max-w-[15rem] items-stretch bg-[#111317]/95 md:mt-10 md:w-[max(calc(100%/6+1px),12.5rem)] md:max-w-none"
               >
                 <span className="flex flex-1 items-center border-l-[3px] border-white pl-5 text-[15px] tracking-wide">
@@ -432,7 +463,11 @@ export function Capabilities() {
             </div>
 
             {/* Caption: rest of the copy, in the last grid column */}
-            <div className="absolute bottom-[16%] right-0 hidden w-[calc(100%/6)] min-w-[17rem] md:block">
+            <div
+              aria-hidden="true"
+              data-nosnippet=""
+              className="absolute bottom-[16%] right-0 hidden w-[calc(100%/6)] min-w-[17rem] md:block"
+            >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={active.id}

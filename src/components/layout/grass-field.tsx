@@ -96,8 +96,11 @@ float sunAt(vec2 p) {
   return 1.0 - clamp(length(vec2((p.x - 840.0) / 520.0, (p.y - 640.0) / 104.0)), 0.0, 1.0);
 }
 
-// The hill's colour at a scene point, matching the painted SVG version.
-vec3 hillColor(vec2 p, float front) {
+// How the hill is lit at a scene point: bright where the light pools on the
+// crest, falling into shade towards the viewer and on the nearer hill.
+// It is worked out in the warm palette the field was first painted in, and
+// only its brightness is kept: lavender() gives the field its colour.
+vec3 hillLight(vec2 p, float front) {
   float t = clamp((p.y - 600.0) / 300.0, 0.0, 1.0);
   vec3 col = t < 0.35
     ? mix(vec3(0.784, 0.345, 0.247), vec3(0.608, 0.184, 0.212), t / 0.35)
@@ -116,6 +119,37 @@ vec3 hillColor(vec2 p, float front) {
     clamp((p.y - 690.0) / 210.0, 0.0, 1.0)
   );
   return mix(col, shade, 0.92 * front);
+}
+
+// The field's colour, read off the brightness of its light the way a
+// gradient map recolours a photograph, so every shadow, glint and passing
+// gust survives the change of colour. All on the hue of the brand lavender:
+// richer violet in the shade between strands, #c3b0e1 itself through the
+// body of the field, paling to lilac white where the light pools. Each step
+// of lightness in the old light model is kept as a step the eye can see
+// (a little stronger in the shade, a little gentler in the light, so the
+// crest never bleaches to white). The painted SVG version is matched to what
+// this field averages on screen.
+const float RAMP_AT[9] = float[9](0.0, 0.06, 0.12, 0.18, 0.24, 0.32, 0.42, 0.55, 0.8);
+const vec3 RAMP[9] = vec3[9](
+  vec3(0.503, 0.398, 0.705), // #8066b4
+  vec3(0.563, 0.462, 0.750), // #9076bf
+  vec3(0.661, 0.567, 0.822), // #a991d2
+  vec3(0.761, 0.678, 0.896), // #c2ade5
+  vec3(0.821, 0.753, 0.924), // #d1c0ec
+  vec3(0.878, 0.830, 0.949), // #e0d4f2
+  vec3(0.943, 0.920, 0.976), // #f1ebf9
+  vec3(0.982, 0.975, 0.992), // #faf9fd
+  vec3(0.998, 0.997, 0.999)  // #fefeff
+);
+
+vec3 lavender(vec3 lit) {
+  float l = dot(min(lit, vec3(1.0)), vec3(0.2126, 0.7152, 0.0722));
+  vec3 c = RAMP[0];
+  for (int i = 1; i < 9; i++) {
+    c = mix(c, RAMP[i], clamp((l - RAMP_AT[i - 1]) / (RAMP_AT[i] - RAMP_AT[i - 1]), 0.0, 1.0));
+  }
+  return c;
 }
 `;
 
@@ -233,18 +267,24 @@ void main() {
   gl_Position = vec4(p * uXform.xy + uXform.zw, 0.0, 1.0);
 
   float sun = sunAt(root);
-  vec3 col = hillColor(root, front) * (0.85 + 0.3 * tone) * (0.82 + 0.36 * weather.a);
+  vec3 col = hillLight(root, front) * (0.85 + 0.3 * tone) * (0.82 + 0.36 * weather.a);
   col *= mix(vec3(0.95, 1.04, 1.0), vec3(1.05, 0.93, 0.95), fract(tone * 7.31));
-  // Shaded towards the root, where red grass deepens to crimson, not brown.
+  // Shaded towards the root, darkest at its foot.
   col *= mix(vec3(0.5, 0.32, 0.36), vec3(1.16), smoothstep(0.0, 0.8, along));
   // Light through the tips: faint everywhere, glowing where the sun sits.
   col += (vec3(0.06, 0.03, 0.025) + vec3(0.34, 0.2, 0.13) * sun * sun) * along * along;
   // Pressed over by a gust, strands turn their paler sides to the light.
-  col = mix(col, col * 1.6 + vec3(0.06, 0.035, 0.025), gust * along * 0.8);
+  // Stronger than the light alone would need: the lavender ramp is gentle at
+  // its light end, and the gusts rolling through are the field's motion.
+  col = mix(col, col * 2.2 + vec3(0.06, 0.035, 0.025), gust * along * 0.8);
   col *= 1.0 - 0.2 * weather.b;
+  // Strands rooted on a skyline stand against what lies beyond them (the
+  // bright sky, or the far hill) and read deeper there, which keeps each
+  // outline, and the wind combing it, crisp.
+  col *= mix(0.68, 1.0, step(0.01, start));
   // Pale flowering weeds dotted through the grass.
   col = mix(col, vec3(0.86, 0.74, 0.74) * (0.8 + 0.3 * tone), flowering * smoothstep(0.2, 0.8, along) * 0.8);
-  vColor = col;
+  vColor = lavender(col);
 }
 `;
 
@@ -301,12 +341,16 @@ ${WEATHER_SAMPLE}
 
 void main() {
   vec4 weather = weatherAt(vScene);
-  vec3 col = hillColor(vScene, uFront) * vec3(0.62, 0.42, 0.46) * (0.78 + 0.44 * weather.a);
+  vec3 col = hillLight(vScene, uFront) * vec3(0.62, 0.42, 0.46) * (0.78 + 0.44 * weather.a);
   col += vec3(0.1, 0.05, 0.03) * sunAt(vScene);
-  // Stems as fine vertical streaks, finer with distance.
+  // Stems as fine vertical streaks, finer with distance, and smoothed away
+  // where they would come finer than a pixel: sampled that fine they alias
+  // into long combed streaks across the slope.
   float scale = PITCH / pitchAt(vScene.y);
-  col *= 0.8 + 0.4 * noise(vec2(vScene.x * scale * 1.6, vScene.y * 0.25));
+  float stems = 0.8 + 0.4 * noise(vec2(vScene.x * scale * 1.6, vScene.y * 0.25));
+  col *= mix(stems, 1.0, smoothstep(0.25, 0.6, scale * 1.6 * uPx));
   col *= 1.0 - 0.2 * weather.b;
+  col = lavender(col);
 
   float alpha = clamp(vBelow / (2.0 * uPx), 0.0, 1.0);
   outColor = vec4(col * alpha, alpha);

@@ -8,13 +8,25 @@
   --ink: #0b0b0f;
   --headline: #111111;
   --ink-soft: #43434f;
-  --ink-muted: #8c8c9a;
+  --ink-muted: #646472;
   --hairline: rgb(11 11 15 / 0.08);
 
   /* Aurora field */
   --aurora-slate: #e2e8f0;
   --aurora-indigo: #e0e7ff;
   --aurora-violet: #f3e8ff;
+
+  /* The light pages (Home, Products) are white and grey, with violet in
+     the details: one accent ramp, indigo through violet to purple, for
+     rules, dots, active states, glows and the footer hills. Never for body
+     copy. */
+  --accent-from: #6366f1;
+  --accent-soft: #8b5cf6;
+  --accent: #7c3aed;
+  --accent-to: #a855f7;
+  --accent-wash: #ede9fe;
+  /* Ground of the dark media cards: night, with violet in it. */
+  --night: #0d0b1e;
 }
 
 /* ------------------------------------------------------------------
@@ -40,6 +52,18 @@
   --color-aurora-indigo: var(--aurora-indigo);
   --color-aurora-violet: var(--aurora-violet);
 
+  --color-accent-from: var(--accent-from);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent: var(--accent);
+  --color-accent-to: var(--accent-to);
+  --color-accent-wash: var(--accent-wash);
+  --color-night: var(--night);
+
+  /* Every card and button casts the same violet-grey shadow. */
+  --shadow-card: 0 40px 90px -60px rgb(46 16 101 / 0.5), 0 2px 10px -6px rgb(46 16 101 / 0.12);
+  --shadow-pill: 0 14px 30px -14px rgb(30 16 70 / 0.55);
+
+  /* One family on the light pages, as the About page has one in Sora. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -165,6 +189,22 @@
   }
 }
 
+/* Services stage: the showing slide's tab fills over its hold. Transform
+   only, so it runs on the compositor. */
+@keyframes stage-progress {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+.stage-progress {
+  transform-origin: left;
+  animation: stage-progress var(--hold, 4s) linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-progress {
+    animation: none;
+  }
+}
+
 .ambient {
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -218,6 +258,10 @@ video {
   transform: translateY(115%);
   /* Literal ease-out-expo: @theme inline does not emit it as a variable. */
   transition: transform var(--split-duration, 1.05s) cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s);
+}
+/* Drawn from its attribute, so the page's text holds the line only once. */
+.split-char::before {
+  content: attr(data-char);
 }
 [data-revealed] .split-char {
   transform: none;
@@ -273,6 +317,86 @@ video {
 @media (prefers-reduced-motion: reduce) {
   .split-char {
     transform: none;
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Reveal
+   ui/reveal.tsx marks what is still below the fold "wait", then "in" as it
+   is reached. Unmarked, or without scripts, it is simply there.
+------------------------------------------------------------------ */
+[data-reveal="wait"] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+[data-reveal="in"] {
+  transition:
+    opacity 1s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s);
+}
+
+/* ------------------------------------------------------------------
+   Later
+   Text far below the first screen is laid out a second after the page
+   appears, or sooner if it comes near, so a slow phone paints the first
+   screen without waiting for it. No longer than that: while the browser
+   skips part of a page, it leaves that part out of what screen readers and
+   AI agents are given.
+------------------------------------------------------------------ */
+.later {
+  content-visibility: auto;
+  animation: lay-out 1ms 1s forwards;
+}
+@keyframes lay-out {
+  to {
+    content-visibility: visible;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Questions
+   Native disclosure, so every answer is in the page whether it is open or
+   not, and Ctrl+F finds it. Where the browser can animate to a height of
+   auto the answer unfolds; elsewhere it opens at once.
+
+   The section is laid out late (see .later above). The height it usually
+   comes to, less its padding, is held for it meanwhile.
+------------------------------------------------------------------ */
+.questions {
+  contain-intrinsic-block-size: auto calc(var(--rows) * 91px + 470px);
+}
+@media (min-width: 64rem) {
+  .questions {
+    contain-intrinsic-block-size: auto calc(var(--rows) * 91px + 170px);
+  }
+}
+.question summary {
+  list-style: none;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+@supports (interpolate-size: allow-keywords) {
+  .question {
+    interpolate-size: allow-keywords;
+  }
+  .question::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.4s ease,
+      content-visibility 0.55s allow-discrete;
+  }
+  .question[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .question::details-content {
     transition: none;
   }
 }

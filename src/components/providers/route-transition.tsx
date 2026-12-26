@@ -58,9 +58,9 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
   /* ---------- Warm the other pages ----------
      Hover prefetching never fires on a phone, where a tap is the first
      sign of intent, so the next page used to load only after the tap,
-     behind the curtain. The site has three pages: once this one has
-     loaded and gone quiet, fetch the other two, unless the visitor has
-     asked to save data or is on a very slow connection. */
+     behind the curtain. Once this page has loaded and gone quiet, fetch the
+     others in the bar, unless the visitor has asked to save data or is on a
+     very slow connection. */
   useEffect(() => {
     const connection = (
       navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }

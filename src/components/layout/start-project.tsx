@@ -133,7 +133,7 @@ export function StartProject({ style, ...arrival }: { style?: MotionStyle } & Mo
         initial={false}
         animate={{ width: open && choicesWidth ? choicesWidth : "auto" }}
         transition={reduce ? STILL : MORPH}
-        className="relative h-[60px] overflow-hidden rounded-full bg-headline shadow-[0_22px_44px_-20px_rgba(11,11,15,0.6),inset_0_1px_0_rgba(255,255,255,0.08)] md:h-16"
+        className="relative h-[60px] overflow-hidden rounded-full bg-headline shadow-[0_22px_44px_-20px_rgba(30,16,70,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] md:h-16"
       >
         {/* ---- Closed: the ask ---- */}
         <motion.button

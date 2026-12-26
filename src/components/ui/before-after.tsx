@@ -25,6 +25,10 @@ import { cn } from "@/lib/utils";
  */
 const CARRIAGE = { stiffness: 210, damping: 28, mass: 1.15 } as const;
 
+/** The Before / After chips, placed by the caller. */
+const CORNER_LABEL =
+  "absolute top-4 md:top-5 rounded-full bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-headline ring-1 ring-black/[0.06] backdrop-blur-md";
+
 type BeforeAfterProps = {
   /** Full-bleed original layer. */
   before: ReactNode;
@@ -98,7 +102,7 @@ export function BeforeAfter({ before, after, className }: BeforeAfterProps) {
       className={cn(
         // touch-none: a horizontal drag must not scroll the page away.
         "relative aspect-[16/10] touch-none select-none overflow-hidden",
-        "rounded-[28px] border border-black/5 bg-neutral-100",
+        "rounded-[22px] bg-neutral-100 shadow-card ring-1 ring-black/[0.06] md:rounded-[28px]",
         className,
       )}
     >
@@ -108,13 +112,10 @@ export function BeforeAfter({ before, after, className }: BeforeAfterProps) {
         {after}
       </motion.div>
 
-      {/* ---- Corner labels ---- */}
-      <span className="absolute left-5 top-5 rounded-full bg-black/45 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-white backdrop-blur-sm">
-        Before
-      </span>
-      <span className="absolute right-5 top-5 rounded-full bg-white/75 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-ink backdrop-blur-sm">
-        After
-      </span>
+      {/* ---- Corner labels: one white chip style for both, like the
+           page's other labels ---- */}
+      <span className={cn(CORNER_LABEL, "left-4 md:left-5")}>Before</span>
+      <span className={cn(CORNER_LABEL, "right-4 md:right-5")}>After</span>
 
       {/* ---- Divider + grab handle ---- */}
       <motion.div
@@ -135,7 +136,8 @@ export function BeforeAfter({ before, after, className }: BeforeAfterProps) {
             "absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2",
             "items-center justify-center rounded-full border border-black/5",
             "bg-white/90 backdrop-blur-md",
-            "shadow-[0_12px_32px_-12px_rgba(0,0,0,0.45)]",
+            "shadow-[0_12px_32px_-12px_rgb(46_16_101_/_0.45)]",
+            "outline-none focus-visible:ring-2 focus-visible:ring-accent-soft/70",
             "transition-transform duration-500 ease-out-expo",
             isDragging && "scale-95",
           )}

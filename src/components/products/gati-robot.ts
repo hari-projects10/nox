@@ -295,9 +295,9 @@ export function createRobot(host: RobotHost): Robot {
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
-  /* ---- Light: a soft studio key, cool rim, and the brand's warm rims ---- */
-  scene.add(new THREE.HemisphereLight(0xfff6ee, 0xd9d2c8, 0.62));
-  const key = new THREE.DirectionalLight(0xfff3e6, 1.65);
+  /* ---- Light: a soft studio key, cool rim, and the brand's violet rims ---- */
+  scene.add(new THREE.HemisphereLight(0xf7f6ff, 0xd6d3e2, 0.62));
+  const key = new THREE.DirectionalLight(0xfbf9ff, 1.65);
   key.position.set(-3, 5.5, 4.2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -313,38 +313,38 @@ export function createRobot(host: RobotHost): Robot {
   const rim = new THREE.DirectionalLight(0xf4f2ff, 0.95);
   rim.position.set(4, 2.4, -4);
   scene.add(rim);
-  const pinkRim = new THREE.PointLight(0xff5a9a, 9, 7, 2);
-  pinkRim.position.set(-2.6, 2.4, -1.8);
-  scene.add(pinkRim);
-  const amberRim = new THREE.PointLight(0xffb347, 7, 7, 2);
-  amberRim.position.set(2.8, 0.6, -1.6);
-  scene.add(amberRim);
-  const fill = new THREE.PointLight(0xff9a6a, 2.4, 7, 2);
+  const violetRim = new THREE.PointLight(0x8b5cf6, 10, 7, 2);
+  violetRim.position.set(-2.6, 2.4, -1.8);
+  scene.add(violetRim);
+  const indigoRim = new THREE.PointLight(0x6366f1, 8, 7, 2);
+  indigoRim.position.set(2.8, 0.6, -1.6);
+  scene.add(indigoRim);
+  const fill = new THREE.PointLight(0xb9a6ff, 2.4, 7, 2);
   fill.position.set(-3.2, 1.2, 1.4);
   scene.add(fill);
 
   /* ---- Materials ---- */
   const ENV = 0.95;
   const shell = new THREE.MeshPhysicalMaterial({
-    color: 0xf1eee8, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.18, envMapIntensity: ENV,
+    color: 0xf2f1f6, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.18, envMapIntensity: ENV,
   });
   const shellLight = new THREE.MeshPhysicalMaterial({
-    color: 0xfaf8f4, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.16, envMapIntensity: ENV,
+    color: 0xfafafc, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.16, envMapIntensity: ENV,
   });
   const graphite = new THREE.MeshPhysicalMaterial({
     color: 0x1c1c21, roughness: 0.36, metalness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: ENV,
   });
   const deep = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.45, metalness: 0.2, envMapIntensity: ENV });
   const stone = new THREE.MeshPhysicalMaterial({
-    color: 0xe7e1d7, roughness: 0.62, clearcoat: 0.2, clearcoatRoughness: 0.5, envMapIntensity: ENV,
+    color: 0xe5e3ec, roughness: 0.62, clearcoat: 0.2, clearcoatRoughness: 0.5, envMapIntensity: ENV,
   });
 
   /* The brand gradient, for the face ring, ear rings and pedestal ring. */
   const { c: ringCanvas, ctx: rctx } = canvas2d(512);
   const conic = rctx.createConicGradient(0, 256, 256);
   [
-    [0, "#ff3d8b"], [0.17, "#ff5a5f"], [0.33, "#ff8a3d"], [0.5, "#ffb347"],
-    [0.67, "#ff8a3d"], [0.83, "#ff5a5f"], [1, "#ff3d8b"],
+    [0, "#c084fc"], [0.17, "#a855f7"], [0.33, "#8b5cf6"], [0.5, "#6366f1"],
+    [0.67, "#8b5cf6"], [0.83, "#a855f7"], [1, "#c084fc"],
   ].forEach(([stop, color]) => conic.addColorStop(stop as number, color as string));
   rctx.fillStyle = conic;
   rctx.fillRect(0, 0, 512, 512);
@@ -355,7 +355,7 @@ export function createRobot(host: RobotHost): Robot {
     roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: ENV,
   });
   const glowMat = new THREE.MeshStandardMaterial({
-    color: 0xff5a7a, emissive: 0xff4f7d, emissiveIntensity: 2.6, roughness: 0.3,
+    color: 0xa78bfa, emissive: 0x8b5cf6, emissiveIntensity: 2.6, roughness: 0.3,
   });
 
   /* The face screen, drawn to a canvas. */
@@ -459,7 +459,7 @@ export function createRobot(host: RobotHost): Robot {
     torso,
   );
   panel.position.set(0, 0.08, 0.455);
-  ["#ff8a3d", "#ff5a5f", "#ff3d8b"].forEach((color, i) => {
+  ["#6366f1", "#8b5cf6", "#c084fc"].forEach((color, i) => {
     const ledMat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.4 });
     disposables.push(ledMat);
     const led = mesh(new THREE.SphereGeometry(0.036, 20, 14), ledMat, torso);
@@ -542,7 +542,7 @@ export function createRobot(host: RobotHost): Robot {
     fctx.fillRect(0, 0, 512, 512);
     /* A faint glass gradient behind everything. */
     const g = fctx.createRadialGradient(256, 200, 20, 256, 256, 360);
-    g.addColorStop(0, "rgba(255,120,160,0.10)");
+    g.addColorStop(0, "rgba(150,120,255,0.12)");
     g.addColorStop(1, "rgba(0,0,0,0)");
     fctx.fillStyle = g;
     fctx.fillRect(0, 0, 512, 512);

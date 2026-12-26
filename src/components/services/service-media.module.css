@@ -1,0 +1,86 @@
+/* ------------------------------------------------------------------
+   The picture at the top of a service's page
+------------------------------------------------------------------ */
+
+/* The device breathes a little, so the card never looks like a still. */
+.float {
+  animation: float 9s ease-in-out infinite alternate;
+}
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+
+/* ---------------- The edit ----------------
+   One loop drives everything: the stills cut on the same percentages the
+   timeline's clips are sized to (CUTS in service-media.tsx), the picture
+   pushes in slowly, and the playhead crosses once. */
+.edit {
+  --loop: 13s;
+}
+.push {
+  animation: push var(--loop) linear infinite;
+}
+.cut {
+  opacity: 0;
+  animation: cut-0 var(--loop) linear infinite;
+}
+.cut:nth-child(2) { animation-name: cut-1; }
+.cut:nth-child(3) { animation-name: cut-2; }
+.cut:nth-child(4) { animation-name: cut-3; }
+.cut:nth-child(5) { animation-name: cut-4; }
+.playhead {
+  animation: playhead var(--loop) linear infinite;
+}
+
+@keyframes push {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+@keyframes playhead {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes cut-0 {
+  0%, 25.99% { opacity: 1; }
+  26%, 100% { opacity: 0; }
+}
+@keyframes cut-1 {
+  0%, 25.99% { opacity: 0; }
+  26%, 39.99% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+@keyframes cut-2 {
+  0%, 39.99% { opacity: 0; }
+  40%, 59.99% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+@keyframes cut-3 {
+  0%, 59.99% { opacity: 0; }
+  60%, 71.99% { opacity: 1; }
+  72%, 100% { opacity: 0; }
+}
+@keyframes cut-4 {
+  0%, 71.99% { opacity: 0; }
+  72%, 100% { opacity: 1; }
+}
+
+.edit[data-on="false"] :is(.push, .cut, .playhead) {
+  animation-play-state: paused;
+}
+
+/* Still: the first frame, with the playhead resting inside its clip. */
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .push,
+  .cut {
+    animation: none;
+  }
+  .cut:first-child {
+    opacity: 1;
+  }
+  .playhead {
+    animation: none;
+    transform: translateX(12%);
+  }
+}

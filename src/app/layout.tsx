@@ -9,10 +9,11 @@ import {
   PageTransition,
   RouteTransitionProvider,
 } from "@/components/providers/route-transition";
-import { ScrollRig } from "@/components/providers/scroll-rig";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { FilmGrain } from "@/components/ui/film-grain";
+import { JsonLd } from "@/components/ui/json-ld";
 import { bodoni, inter } from "@/lib/fonts";
+import { graph, organization, website } from "@/lib/schema";
 import { site } from "@/lib/site";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -23,32 +24,7 @@ import "./globals.css";
    match a search against. */
 const TITLE = `${site.name} | Web, AI and App Development Studio`;
 const DESCRIPTION =
-  "GATVEON designs and builds websites, AI apps, AI agents and mobile apps for ambitious brands. Tell us about your project and book a call.";
-
-/* Tells Google that GATVEON is an organisation with this site, logo and
-   inbox, which is what lets a search for the name show the site. */
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": new URL("/#organization", SITE_URL).href,
-      name: site.name,
-      url: SITE_URL.href,
-      logo: new URL("/gatveon-logo-horizontal.svg", SITE_URL).href,
-      email: site.contact.email,
-      telephone: site.contact.whatsapp.display,
-      description: DESCRIPTION,
-    },
-    {
-      "@type": "WebSite",
-      "@id": new URL("/#website", SITE_URL).href,
-      name: site.name,
-      url: SITE_URL.href,
-      publisher: { "@id": new URL("/#organization", SITE_URL).href },
-    },
-  ],
-};
+  "GATVEON is a studio based in Kerala, India, building AI agents, software, websites and mobile apps for clients worldwide. Tell us about your project.";
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
@@ -58,10 +34,12 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   /* Link previews in WhatsApp, LinkedIn, Slack and X. The card image is
-     app/opengraph-image.tsx. */
+     app/opengraph-image.tsx. These are the home page's; every other page
+     sets its own (lib/page-metadata.ts). */
   openGraph: {
     type: "website",
     siteName: site.name,
+    url: "/",
     title: TITLE,
     description: DESCRIPTION,
     locale: "en_US",
@@ -95,17 +73,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${bodoni.variable}`}>
       <head>
-        {/* The demos pull fonts and three.js from these; opening the
-            connections up front removes a DNS + TLS round trip each from
-            the moment they are actually needed. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
-
         {/* Runs before hydration on purpose. The browser restores the last
             scroll offset around the load event — later than any React effect
             — so opting out from a component is already too late and the page
-            re-opens parked mid-document. */}
+            re-opens parked mid-document. Nothing repeats it once the page is
+            interactive: by then, on a slow phone, whoever is not at the top
+            scrolled there to read. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
@@ -113,17 +86,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               'if(!location.hash){window.scrollTo(0,0)}',
           }}
         />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c"),
-          }}
-        />
+        {/* Tells search engines that GATVEON is an organisation with this
+            site, logo and inbox, which is what lets a search for the name
+            show the site. Each page adds what it is about itself. */}
+        <JsonLd data={graph(organization, website)} />
       </head>
       <body className="font-sans text-ink antialiased">
         <SmoothScroll>
-          <ScrollRig />
-
           <RouteTransitionProvider>
             <AuroraField />
 

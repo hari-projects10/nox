@@ -3,14 +3,18 @@
  * intercepts link clicks to run the curtain sweep before navigating, and
  * next/link would navigate first, skipping the transition entirely.
  */
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 
 import { AboutHero } from "@/components/about/about-hero";
 import styles from "@/components/about/about.module.css";
 import { Logo, SPARKLE, SPARKLE_VIEWBOX } from "@/components/layout/logo";
+import { JsonLd } from "@/components/ui/json-ld";
 import { sora } from "@/lib/fonts-about";
+import { pageMetadata } from "@/lib/page-metadata";
+import { ABOUT_UPDATED } from "@/lib/pages";
+import { breadcrumbs, graph, webPage } from "@/lib/schema";
+import { servicePath, SERVICES } from "@/lib/services";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -21,23 +25,11 @@ import intoTheLight from "../../../public/images/about/into-the-light.jpg";
 /* Denali at sunrise, NPS photo by Tim Rains (public domain). */
 import denali from "../../../public/images/about/denali.jpg";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "GATVEON is a design and engineering studio building websites, AI agents, AI systems and mobile apps for ambitious brands.",
-  alternates: { canonical: "/about" },
-};
+const TITLE = "About Us: Web, AI and App Studio in Kerala, India";
+const DESCRIPTION =
+  "GATVEON is an independent studio of AI engineers, developers and designers, based in Kerala, India, and working with clients worldwide. This is our story.";
 
-const SERVICES = [
-  { name: "AI Agents", body: "Assistants that answer customers, qualify leads and take bookings, day and night." },
-  { name: "AI Systems", body: "Custom AI built into your workflows, from document processing to smart search." },
-  { name: "Software", body: "Dashboards, portals and internal tools shaped around how your team really works." },
-  { name: "Websites", body: "Fast, striking websites that turn visitors into real enquiries." },
-  { name: "Mobile Apps", body: "iOS and Android apps people actually keep on their home screen." },
-  { name: "Automation", body: "Your tools connected and the repetitive work taken off your plate." },
-  { name: "Design", body: "Brand, UI and UX that make your business look as good as it is." },
-  { name: "Video Editing", body: "Clean, punchy edits for ads, reels and product launches." },
-];
+export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/about" });
 
 const STEPS = [
   { title: "Listen", body: "We start with your goals, your customers and your numbers. Not with a template." },
@@ -106,7 +98,7 @@ function Sparkle({ className }: { className?: string }) {
 
 export default function AboutPage() {
   return (
-    <div
+    <main
       className={cn(sora.variable, styles.tokens, styles.board, "bg-[#02060f] text-white")}
       style={{ fontFamily: "var(--font-sora), system-ui, sans-serif" }}
     >
@@ -136,10 +128,10 @@ export default function AboutPage() {
                   cares how it looks, how it works and what it does for the
                   business behind it.
                 </p>
-                <p>
-                  We work remotely with clients across India and around the
-                  world, in small focused teams, so decisions move at the speed
-                  of a conversation.
+                <p className="text-pretty">
+                  We are based in {site.place.name}, and work with clients
+                  around the world. Our teams stay small and focused, so
+                  decisions move at the speed of a conversation.
                 </p>
               </div>
               <Rule className="mt-10" />
@@ -226,7 +218,7 @@ export default function AboutPage() {
                 </Heading>
               </div>
               <a
-                href="/#services"
+                href="/services"
                 className="text-[11px] uppercase tracking-[0.3em] text-white/50 underline decoration-white/20 underline-offset-8 transition-colors duration-300 hover:text-white"
               >
                 Explore services
@@ -236,18 +228,24 @@ export default function AboutPage() {
               {SERVICES.map((service, i) => (
                 <li
                   key={service.name}
-                  className="group flex gap-6 border-b border-white/10 py-8 sm:pr-10 sm:odd:border-r sm:even:pl-10 sm:even:pr-0"
+                  className="group relative flex gap-6 border-b border-white/10 py-8 sm:pr-10 sm:odd:border-r sm:even:pl-10 sm:even:pr-0"
                 >
-                  <span className="pt-1.5 text-[11px] tabular-nums tracking-[0.2em] text-white/40">
+                  <span className="pt-1.5 text-[11px] tabular-nums tracking-[0.2em] text-white/50">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
                     <h3 className="flex items-center gap-2.5 text-xl tracking-[-0.01em] [font-variation-settings:'wght'_500]">
-                      {service.name}
+                      {/* The whole cell leads to the service's page. */}
+                      <a
+                        href={servicePath(service.slug)}
+                        className="outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-white/40 focus-visible:underline-offset-8"
+                      >
+                        {service.name}
+                      </a>
                       <Sparkle className="size-3.5 text-[#4d94ff] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                     </h3>
                     <p className="mt-2 text-[14.5px] leading-[1.65] text-white/60">
-                      {service.body}
+                      {service.summary}
                     </p>
                   </div>
                 </li>
@@ -272,7 +270,7 @@ export default function AboutPage() {
                   <span className="relative grid size-11 place-items-center rounded-[12px] bg-[#0b0f1a] text-white shadow-[0_0_30px_rgba(0,102,255,0.25)] ring-1 ring-white/15">
                     <Sparkle className="size-5" />
                   </span>
-                  <p className="mt-7 text-[11px] tabular-nums tracking-[0.3em] text-white/40">
+                  <p className="mt-7 text-[11px] tabular-nums tracking-[0.3em] text-white/50">
                     {String(i + 1).padStart(2, "0")}
                   </p>
                   <h3 className="mt-2 text-2xl uppercase tracking-[0.08em] [font-variation-settings:'wght'_340]">
@@ -331,21 +329,27 @@ export default function AboutPage() {
                   will come back with ideas, a plan and clear next steps.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <a className={styles.glass} href={`mailto:${site.contact.email}`}>
-                  <span>{site.contact.email}</span>
-                </a>
-                <a
-                  className={styles.glass}
-                  href={site.contact.whatsapp.start}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>WhatsApp us</span>
-                  <svg className={styles.arrow} viewBox="0 0 16 11" aria-hidden="true">
-                    <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
-                  </svg>
-                </a>
+              <div>
+                <div className="flex flex-wrap gap-3">
+                  <a className={styles.glass} href={`mailto:${site.contact.email}`}>
+                    <span>{site.contact.email}</span>
+                  </a>
+                  <a
+                    className={styles.glass}
+                    href={site.contact.whatsapp.start}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>WhatsApp us</span>
+                    <svg className={styles.arrow} viewBox="0 0 16 11" aria-hidden="true">
+                      <path d="M0 5.5 H14.6 M10.3 1.2 L14.9 5.5 L10.3 9.8" />
+                    </svg>
+                  </a>
+                </div>
+                <p className="mt-7 text-[13px] leading-[1.75] text-white/55">
+                  <span className="block lg:inline">Based in {site.place.name}.</span>{" "}
+                  <span className="block lg:inline">Working with clients worldwide.</span>
+                </p>
               </div>
             </div>
             <div className="relative min-h-[280px]">
@@ -375,6 +379,19 @@ export default function AboutPage() {
           </div>
         </section>
       </div>
-    </div>
+
+      <JsonLd
+        data={graph(
+          webPage({
+            path: "/about",
+            name: `${TITLE} | ${site.name}`,
+            description: DESCRIPTION,
+            updated: ABOUT_UPDATED,
+            type: "AboutPage",
+          }),
+          breadcrumbs(["Home", "/"], ["About", "/about"]),
+        )}
+      />
+    </main>
   );
 }

@@ -32,20 +32,15 @@ export type Shelf = {
 
 type Palette = Pick<Volume, "cover" | "spine" | "ink">;
 
-const P: Palette[] = [
-  { cover: "#ecebe6", spine: "#cfccc4", ink: "#1a1a1a" },
-  { cover: "#f26b1d", spine: "#c9520f", ink: "#141414" },
-  { cover: "#efe6d4", spine: "#1f4fd6", ink: "#1f4fd6" },
-  { cover: "#1f4a3a", spine: "#163629", ink: "#efe6d4" },
-  { cover: "#c9b8ee", spine: "#a995d8", ink: "#141414" },
-  { cover: "#1d4fd6", spine: "#153ba3", ink: "#f4f1ea" },
-  { cover: "#f0491f", spine: "#c23612", ink: "#141414" },
-  { cover: "#b9b7b2", spine: "#8f8d88", ink: "#141414" },
-  { cover: "#ec3d8c", spine: "#bf2a6c", ink: "#ffe066" },
-  { cover: "#121212", spine: "#000000", ink: "#d7ff3a" },
-  { cover: "#f4f0e6", spine: "#d8d2c3", ink: "#d62b20" },
-  { cover: "#f5e72d", spine: "#d6c61b", ink: "#141414" },
-];
+/* A light series in four cloths, all set in dark violet ink: pearl white,
+   pale lilac, soft grey, and the site's lavender (it reads as #c3b0e1 under
+   the shelf's light, the same as the footer's grass). Kept light so the
+   shelf frames the headline instead of crowding it, and anything drawn over
+   a book (the menu, the product tabs) stays easy to read. */
+const PEARL: Palette = { cover: "#faf9fd", spine: "#e2deef", ink: "#241d3f" };
+const LILAC: Palette = { cover: "#ebe4fb", spine: "#cfc3ef", ink: "#241d3f" };
+const GREY: Palette = { cover: "#e6e5ec", spine: "#c6c4d1", ink: "#1d1b27" };
+const LAVENDER: Palette = { cover: "#cab2f3", spine: "#ac90e6", ink: "#1b1533" };
 
 const vol = (title: string, category: string, note: string, palette: Palette): Volume => ({
   title,
@@ -67,17 +62,33 @@ export const GATWEB: Shelf = {
   cta: "Build my website",
   categories: ["Design", "Simple", "Customers", "Launch"],
   volumes: [
-    vol("Pick a Look", "Design", "Browse designs made for your kind of business, try your own colours and fonts, and see it on a phone before you choose.", P[0]),
-    vol("Add Your Details", "Simple", "Type your name, prices, timings and photos into simple boxes. Your website changes as you type.", P[1]),
-    vol("WhatsApp in One Tap", "Customers", "A WhatsApp button on every page, and contact forms that arrive in your WhatsApp. No enquiry gets lost.", P[2]),
-    vol("We Take It Live", "Launch", "Choose your web address and send it to us. We check every detail and put your website online for you.", P[3]),
-    vol("Made for Phones", "Design", "Every design is made for phones first and looks just as good on tablets and computers.", P[4]),
-    vol("Photos Included", "Simple", "No photos yet? Start with our library of professional photos and swap in your own whenever you like.", P[5]),
-    vol("Tap to Call", "Customers", "Your number is one tap away on every page, with your opening hours right beside it.", P[6]),
-    vol("Ready for Google", "Launch", "Choose how your business appears in Google search, with a live preview as you type.", P[7]),
-    vol("Your Colours", "Design", "Pick your brand colour, or let us take it from your logo automatically.", P[8]),
-    vol("Help with Words", "Simple", "Not sure what to write? Get ready-made headlines and descriptions for your kind of business.", P[9]),
-    vol("Directions to Your Door", "Customers", "Your address opens Google Maps, so customers find you without calling to ask the way.", P[10]),
-    vol("Change Anything", "Launch", "Update prices, photos and hours in seconds, or switch designs and keep everything you typed.", P[11]),
+    vol("Pick a Look", "Design", "Browse designs made for your kind of business, try your own colours and fonts, and see it on a phone before you choose.", PEARL),
+    vol("Add Your Details", "Simple", "Type your name, prices, timings and photos into simple boxes. Your website changes as you type.", LAVENDER),
+    vol("WhatsApp in One Tap", "Customers", "A WhatsApp button on every page, and contact forms that arrive in your WhatsApp. No enquiry gets lost.", LILAC),
+    vol("We Take It Live", "Launch", "Choose your web address and send it to us. We check every detail and put your website online for you.", GREY),
+    vol("Made for Phones", "Design", "Every design is made for phones first and looks just as good on tablets and computers.", LAVENDER),
+    vol("Photos Included", "Simple", "No photos yet? Start with our library of professional photos and swap in your own whenever you like.", PEARL),
+    vol("Tap to Call", "Customers", "Your number is one tap away on every page, with your opening hours right beside it.", GREY),
+    vol("Ready for Google", "Launch", "Choose how your business appears in Google search, with a live preview as you type.", LILAC),
+    vol("Your Colours", "Design", "Pick your brand colour, or let us take it from your logo automatically.", GREY),
+    vol("Help with Words", "Simple", "Not sure what to write? Get ready-made headlines and descriptions for your kind of business.", LILAC),
+    vol("Directions to Your Door", "Customers", "Your address opens Google Maps, so customers find you without calling to ask the way.", PEARL),
+    vol("Change Anything", "Launch", "Update prices, photos and hours in seconds, or switch designs and keep everything you typed.", LAVENDER),
   ],
 };
+
+/**
+ * GatWeb's plans, in rupees a month, as shown on gatweb.gatveon.com/pricing.
+ * They are quoted on the Products page, in its search description and in the
+ * structured data, so change them here whenever they change over there.
+ */
+export const GATWEB_PLANS = [
+  { name: "Starter", monthly: 299 },
+  { name: "Business", monthly: 699 },
+  { name: "Premium", monthly: 999 },
+] as const;
+
+export const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+
+export const GATI_SUMMARY =
+  "Gati is an AI assistant for business websites. It answers customers day and night from the details the business gives it, and sends anything it can’t answer to the owner’s WhatsApp.";

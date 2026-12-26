@@ -117,9 +117,11 @@ export function Footer() {
       ref={ref}
       className="relative z-10 flex min-h-svh w-full flex-col overflow-hidden"
       style={{
+        /* A lavender sky over lavender hills. It opens fully clear along its
+           top edge, so the page above runs into it with no seam, then
+           settles into the haze. */
         background:
-          "radial-gradient(90% 70% at 8% 0%, #f2e7e3 0%, rgba(242,231,227,0) 60%)," +
-          "linear-gradient(180deg, #e7e9eb 0%, #e0e5e9 50%, #d4dde5 72%, #cfd9e2 100%)",
+          "linear-gradient(180deg, rgba(236,234,245,0) 0%, #eceaf5 24%, #e4e0f2 50%, #d9d3ed 72%, #d1cae8 100%)",
       }}
     >
       {/* ---- Scene ---- */}
@@ -178,7 +180,7 @@ export function Footer() {
           className={[
             "relative z-[1] select-none whitespace-nowrap text-center",
             "font-display text-[clamp(3.25rem,17vw,15rem)] font-medium leading-[0.82] tracking-tighter",
-            "bg-[linear-gradient(180deg,#111111_0%,#111111_34%,rgba(17,17,17,0.32)_100%)]",
+            "bg-[linear-gradient(180deg,#111111_0%,#111111_34%,rgba(46,16,101,0.34)_100%)]",
             "bg-clip-text text-transparent",
           ].join(" ")}
         >
@@ -191,12 +193,19 @@ export function Footer() {
         <StartProject style={{ y: markY }} {...arrival} />
       </div>
 
-      {/* Light on the grass, where the old muted grey would sink. The page
+      {/* Dark on the pale grass, where white would sink. On a phone it stands
+          above the chat button, which would cover the end of it. The page
           is prerendered, so the year is the build's: once a new year turns,
           the client's would differ until the next deploy. */}
-      <p suppressHydrationWarning className="relative z-[3] pb-10 text-center text-[12.5px] text-white/75">
-        © {YEAR} {site.name}. All rights reserved.
-      </p>
+      <div className="relative z-[3] space-y-1.5 px-4 pb-20 text-center text-[12.5px] text-night/80 md:pb-10">
+        <p>
+          <span className="block sm:inline">Based in {site.place.name}.</span>{" "}
+          <span className="block sm:inline">Working with clients worldwide.</span>
+        </p>
+        <p suppressHydrationWarning>
+          © {YEAR} {site.name}. All rights reserved.
+        </p>
+      </div>
     </footer>
   );
 }
@@ -210,18 +219,18 @@ function PaintedHills() {
     <svg {...SCENE} className="h-full w-full">
       <defs>
         <linearGradient id="nx-hill-back" x1="0" y1="600" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#c8583f" />
-          <stop offset="0.35" stopColor="#9b2f36" />
-          <stop offset="1" stopColor="#561722" />
+          <stop offset="0" stopColor="#d5c6ef" />
+          <stop offset="0.35" stopColor="#c8b5e7" />
+          <stop offset="1" stopColor="#a690d2" />
         </linearGradient>
         <radialGradient id="nx-sunlit" cx="840" cy="640" r="520" gradientUnits="userSpaceOnUse" gradientTransform="translate(840 640) scale(1 0.2) translate(-840 -640)">
-          <stop offset="0" stopColor="#f0a26a" stopOpacity="0.95" />
-          <stop offset="0.5" stopColor="#e07e5c" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#c8583f" stopOpacity="0" />
+          <stop offset="0" stopColor="#f1ecfd" stopOpacity="0.95" />
+          <stop offset="0.5" stopColor="#e3d9f9" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#d5c6ef" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="nx-hill-front" x1="0" y1="690" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#862530" />
-          <stop offset="1" stopColor="#45111a" />
+          <stop offset="0" stopColor="#c6b3e6" />
+          <stop offset="1" stopColor="#ab96d6" />
         </linearGradient>
         <filter id="nx-grass" x="0" y="-8%" width="100%" height="116%">
           {/* Tufted silhouette */}
@@ -232,14 +241,14 @@ function PaintedHills() {
           <feColorMatrix
             in="blades"
             type="matrix"
-            values="0 0 0 0 0.2  0 0 0 0 0.05  0 0 0 0 0.04  0 0 0 -1.3 0.8"
+            values="0 0 0 0 0.5  0 0 0 0 0.4  0 0 0 0 0.71  0 0 0 -1.1 0.7"
             result="shade"
           />
           <feComposite in="shade" in2="shape" operator="in" result="shadeIn" />
           <feColorMatrix
             in="blades"
             type="matrix"
-            values="0 0 0 0 0.96  0 0 0 0 0.6  0 0 0 0 0.45  0 0 0 1.4 -0.95"
+            values="0 0 0 0 0.97  0 0 0 0 0.95  0 0 0 0 1  0 0 0 1.4 -0.95"
             result="glint"
           />
           <feComposite in="glint" in2="shape" operator="in" result="glintIn" />

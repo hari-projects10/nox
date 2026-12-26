@@ -2,30 +2,40 @@
 /*  Gati: three screens beside a pinned 3D robot                       */
 /* ------------------------------------------------------------------ */
 
+/* Set in the site's own system, as the GatWeb shelf above it is: Inter,
+   the page's ink and greys, violet only for the brand's light. No
+   background of its own, so the page's light runs on through it. */
 .root {
-  --bg: #efece6;
-  --text: #141414;
-  --dim: rgba(20, 20, 20, 0.55);
-  --faint: rgba(20, 20, 20, 0.38);
-  --line: rgba(20, 20, 20, 0.1);
-  --grid: rgba(20, 20, 20, 0.06);
-  --brand: linear-gradient(100deg, #ffb347, #ff8a3d 30%, #ff5a5f 60%, #ff3d8b);
-  --mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --sans: var(--font-schibsted), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --text: var(--headline);
+  --soft: var(--ink-soft);
+  --dim: var(--ink-muted);
+  --faint: rgba(11, 11, 15, 0.36);
+  --line: var(--hairline);
+  --brand: linear-gradient(100deg, var(--accent-from), var(--accent-soft) 45%, var(--accent-to) 75%, #c084fc);
+  --sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  --left: clamp(24px, 7vw, 120px);
+  /* The page grid's left edge, the same one the shelf and the home page
+     use. Used as left/right, so the percent is of the screen's own width. */
+  --left: 16px;
   --colW: min(44vw, 700px);
 
   position: relative;
-  background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
 }
+@media (min-width: 640px) {
+  .root { --left: 24px; }
+}
+@media (min-width: 768px) {
+  .root { --left: max(48px, calc((100% - 1600px) / 2)); }
+}
 
+/* Small set-apart labels: counters, meta lines, tags. */
 .mono {
-  font-family: var(--mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
 }
 
 /* ---------------- Pinned layer ---------------- */
@@ -37,10 +47,15 @@
   height: 100svh;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(90% 80% at 70% 46%, #f8f3ee 0%, #f0ebe4 55%, #e8e3da 100%);
+  /* A soft white pool where the robot stands. */
+  background: radial-gradient(44% 56% at 70% 48%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0) 100%);
+  /* The robot fades out along the bottom edge, so as the section scrolls
+     away the next one never cuts it off with a hard line. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent);
 }
 
-/* A warm halo behind the robot. */
+/* A violet halo behind the robot. */
 .halo {
   position: absolute;
   left: 70%;
@@ -49,22 +64,9 @@
   height: min(62vmin, 720px);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: conic-gradient(from 200deg, #ffb347, #ff8a3d, #ff5a5f, #ff3d8b, #ff5a5f, #ff8a3d, #ffb347);
+  background: conic-gradient(from 200deg, #6366f1, #8b5cf6, #a855f7, #c084fc, #a855f7, #8b5cf6, #6366f1);
   filter: blur(80px);
-  opacity: 0.28;
-}
-
-/* Fine grid, fading out toward the edges. */
-.grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
-    linear-gradient(0deg, var(--grid) 1px, transparent 1px);
-  background-size: 96px 96px;
-  background-position: center;
-  -webkit-mask-image: radial-gradient(80% 70% at 60% 50%, #000 30%, transparent 85%);
-  mask-image: radial-gradient(80% 70% at 60% 50%, #000 30%, transparent 85%);
+  opacity: 0.24;
 }
 
 .canvas {
@@ -100,6 +102,7 @@
 }
 .screen[data-in="true"] .rv { opacity: 1; transform: none; }
 
+/* Where the shelf's tabs sit, so switching products never moves them. */
 .tabs {
   position: absolute;
   left: var(--left);
@@ -122,16 +125,17 @@
 }
 .col > * { pointer-events: auto; }
 
+/* The product chip, as on the shelf: number, name, maker. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   align-self: flex-start;
-  margin: 0 0 22px;
-  padding: 6px 14px 6px 6px;
+  margin: 0 0 26px;
+  padding: 7px 14px 7px 7px;
   border-radius: 999px;
-  background: rgba(251, 250, 246, 0.85);
-  box-shadow: 0 0 0 1px var(--line);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px -16px rgba(46, 16, 101, 0.45);
   font-size: 13px;
   color: var(--dim);
 }
@@ -143,10 +147,9 @@
   border-radius: 999px;
   background: var(--text);
   color: #fff;
-  font-family: var(--mono);
   font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .eyebrowName {
@@ -164,50 +167,39 @@
   height: 10px;
   border-radius: 50%;
   background: var(--brand);
-  box-shadow: 0 0 10px rgba(255, 90, 95, 0.6);
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.6);
 }
 
+/* Set as every headline on the site is: Inter, medium, tracked tight. */
 .meet {
   margin: 0;
-  font-size: clamp(44px, min(4.6vw, 8.4vh), 84px);
-  font-weight: 800;
-  line-height: 0.98;
+  font-size: clamp(38px, min(4.5vw, 7.6vh), 84px);
+  font-weight: 500;
+  line-height: 1.02;
   letter-spacing: -0.05em;
 }
 .meet > span { position: relative; display: block; width: fit-content; }
 @media (min-width: 900px) {
   .meet > span { white-space: nowrap; }
 }
-.spark { position: absolute; width: 0.2em; height: 0.2em; right: -0.32em; bottom: 0.02em; }
+.spark {
+  position: absolute;
+  width: 0.2em;
+  height: 0.2em;
+  right: -0.32em;
+  bottom: 0.02em;
+  color: var(--accent-soft);
+}
 
 .body {
   margin: 22px 0 0;
   max-width: 34em;
   font-size: clamp(15px, 1.12vw, 18px);
-  line-height: 1.6;
-  color: #55524c;
+  line-height: 1.55;
+  color: var(--soft);
 }
 
 .ctaRow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.btnDark,
-.btnLine {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 48px;
-  padding: 0 20px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.3s var(--out);
-}
-.btnDark { border: 0; background: var(--text); color: #fff; box-shadow: 0 10px 24px -12px rgba(20, 20, 20, 0.6); }
-.btnDark:hover { transform: translateY(-1px); }
-.btnLine { border: 0; background: rgba(251, 250, 246, 0.8); color: var(--text); box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.22); }
-.btnLine:hover { background: #fff; }
 
 /* ---------------- Chat demo (intro) ---------------- */
 
@@ -218,7 +210,7 @@
   background: rgba(255, 255, 255, 0.78);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  box-shadow: 0 0 0 1px var(--line), 0 24px 50px -28px rgba(58, 44, 28, 0.45);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 50px -28px rgba(46, 16, 101, 0.4);
   overflow: hidden;
 }
 .chatHead {
@@ -235,7 +227,7 @@
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  background: #111;
+  background: var(--text);
   flex: none;
 }
 .avatar::before {
@@ -260,7 +252,8 @@
 .avatarEyes { display: flex; }
 .chatName { font-size: 14px; font-weight: 600; }
 .chatStatus { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
-.chatStatus::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #22a55a; box-shadow: 0 0 0 3px rgba(34, 165, 90, 0.15); }
+/* The same green "online" dot as the site's own chat. */
+.chatStatus::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
 .chatBody {
   display: flex;
   flex-direction: column;
@@ -331,25 +324,18 @@
 
 /* ---------------- Skills ---------------- */
 
-.kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 18px;
-  font-size: 11px;
-  color: var(--dim);
-}
-.kicker::before { content: ""; width: 22px; height: 2px; border-radius: 2px; background: var(--brand); }
+/* The section label (the site's Eyebrow), spaced for this column. */
+.kicker { margin: 0 0 22px; }
 
 .title {
   margin: 0;
-  font-size: clamp(36px, min(4.2vw, 7.6vh), 76px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: clamp(36px, min(4.2vw, 7.6vh), 72px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
 }
 .title span { display: block; }
-.title .soft { color: var(--faint); }
+.title .soft { color: var(--dim); }
 
 .skills {
   margin: 30px 0 0;
@@ -373,8 +359,9 @@
   transition: color 0.4s ease;
 }
 .skill[data-on="true"] { color: var(--text); }
-.skillNum { padding-top: 3px; font-size: 11px; }
-.skillName { font-size: clamp(17px, 1.35vw, 21px); font-weight: 600; letter-spacing: -0.015em; }
+.skillNum { padding-top: 4px; font-size: 11px; transition: color 0.4s ease; }
+.skill[data-on="true"] .skillNum { color: var(--accent); }
+.skillName { font-size: clamp(17px, 1.35vw, 21px); font-weight: 500; letter-spacing: -0.02em; }
 .skillDesc {
   grid-column: 2;
   display: grid;
@@ -385,7 +372,7 @@
   overflow: hidden;
   font-size: 14.5px;
   line-height: 1.5;
-  color: #55524c;
+  color: var(--soft);
 }
 .skill[data-on="true"] .skillDesc { grid-template-rows: 1fr; }
 .skill[data-on="true"] .skillDesc > span { padding-top: 6px; }
@@ -414,7 +401,7 @@
   background: rgba(255, 255, 255, 0.8);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  box-shadow: 0 0 0 1px var(--line), 0 24px 50px -28px rgba(58, 44, 28, 0.45);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 50px -28px rgba(46, 16, 101, 0.4);
   overflow: hidden;
 }
 .threadHead {
@@ -431,12 +418,12 @@
   height: 46px;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--line), 0 6px 14px -6px rgba(58, 44, 28, 0.45);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--line), 0 6px 14px -6px rgba(46, 16, 101, 0.4);
   flex: none;
 }
 .bizName { font-size: 15px; font-weight: 600; }
 .bizMeta { font-size: 10.5px; color: var(--dim); }
-.threadTag { margin-left: auto; padding: 4px 8px; border-radius: 6px; background: rgba(20, 20, 20, 0.05); font-size: 10px; color: var(--dim); }
+.threadTag { margin-left: auto; padding: 4px 8px; border-radius: 6px; background: rgba(11, 11, 15, 0.05); font-size: 10px; color: var(--dim); }
 .threadBody {
   display: flex;
   flex-direction: column;
@@ -454,35 +441,28 @@
   padding: 12px 12px 12px 16px;
   border-top: 1px solid var(--line);
 }
+/* Round, the height of the small pill beside them. */
 .arrow {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 50%;
-  background: rgba(20, 20, 20, 0.05);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
   color: var(--text);
   cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }
-.arrow:hover { background: var(--text); color: #fff; }
+.arrow:hover { background: var(--text); color: #fff; box-shadow: none; }
 .counter { font-size: 11px; color: var(--dim); }
-.try {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  height: 38px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--text);
-  color: #fff;
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 500;
-  cursor: pointer;
+
+/* One focus ring for every control on the light pages. */
+.skill:focus-visible,
+.arrow:focus-visible {
+  outline: 2px solid rgba(139, 92, 246, 0.7);
+  outline-offset: 2px;
 }
 
 /* ---------------- Short screens ---------------- */
@@ -509,32 +489,30 @@
 /* ---------------- Phones: robot on top, copy on a card below ---------------- */
 
 @media (max-width: 899.98px) {
-  .root { --left: 16px; }
+  .pin { background: radial-gradient(70% 44% at 50% 30%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0) 100%); }
   .halo { left: 50%; top: 30%; width: 80vmin; height: 80vmin; }
-  .grid { -webkit-mask-image: radial-gradient(90% 60% at 50% 30%, #000 30%, transparent 85%); mask-image: radial-gradient(90% 60% at 50% 30%, #000 30%, transparent 85%); }
-  .tabs { top: 76px; }
+  /* The same soft white card the shelf's copy sits on. */
   .col {
-    left: 12px;
-    right: 12px;
+    left: var(--left);
+    right: var(--left);
     width: auto;
     top: auto;
     /* Clear of the chat button in the corner. */
     bottom: 76px;
     justify-content: flex-end;
-    padding: 18px 18px 16px;
-    border-radius: 24px;
-    background: rgba(246, 243, 238, 0.9);
+    padding: 18px 16px 16px;
+    border-radius: 22px;
+    background: rgba(250, 250, 253, 0.88);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
-    box-shadow: 0 0 0 1px var(--line), 0 20px 40px -24px rgba(58, 44, 28, 0.4);
+    box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(46, 16, 101, 0.3);
   }
   .eyebrow { margin-bottom: 14px; }
   .meet { font-size: min(9vw, 44px); }
   .body { margin-top: 10px; font-size: 14px; line-height: 1.55; }
-  .ctaRow { margin-top: 16px; }
-  .btnDark, .btnLine { height: 44px; padding: 0 16px; font-size: 14px; }
+  .ctaRow { margin-top: 16px; gap: 8px; }
   .chat { display: none; }
-  .kicker { margin-bottom: 10px; }
+  .kicker { margin-bottom: 12px; }
   .title { font-size: min(7.6vw, 40px); }
   .skills { margin-top: 12px; }
   .skill { padding: 8px 0; grid-template-columns: 34px 1fr; }
@@ -546,6 +524,11 @@
   .threadBody { min-height: 0; padding: 12px; gap: 8px; }
   .threadBody .bubble { font-size: 14px; }
   .threadFoot { padding: 8px 8px 8px 12px; }
+}
+
+/* Where the shelf's tabs sit on a phone. */
+@media (max-width: 759.98px) {
+  .tabs { top: 76px; }
 }
 
 /* Short phones: tighter cards so the robot keeps its space. */
